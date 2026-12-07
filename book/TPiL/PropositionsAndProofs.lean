@@ -944,9 +944,9 @@ variable (p q RH : Prop)
 ```
 
 Intuitively, the constructive “Or” is very strong: asserting {lean}`p ∨ q`
-amounts to knowing which is the case. If {lean}`RH` represents the Riemann
-hypothesis, a classical mathematician is willing to assert
-{lean}`RH ∨ ¬RH`, even though we cannot yet assert either disjunct.
+amounts to knowing which is the case. For example, let {lean}`RH` stand for
+the Riemann hypothesis. By the law of excluded middle, a classical mathematician
+can assert {lean}`RH ∨ ¬RH` without first proving or disproving {lean}`RH`.
 
 :::
 
