@@ -1,3 +1,4 @@
+-- 이 장의 제목과 본문을 한국어로 번역했다.
 import VersoManual
 import TPiL.Examples
 
@@ -5,9 +6,10 @@ open Verso.Genre
 open Verso.Genre.Manual hiding tactic
 open TPiL
 
-#doc (Manual) "Inductive Types" =>
+#doc (Manual) "귀납적 타입" =>
 %%%
 tag := "inductive-types"
+file := "Inductive-Types"
 %%%
 
 :::setup
@@ -16,22 +18,10 @@ variable {α : Sort u} {β : Sort v}
 ```
 
 
-We have seen that Lean's formal foundation includes basic types,
-{lean}`Prop`, {lean}`Type 0`, {lean}`Type 1`, {lean}`Type 2`, ..., and allows for the formation of
-dependent function types, {lean}`(x : α) → β`. In the examples, we have
-also made use of additional types like {lean}`Bool`, {lean}`Nat`, and {lean}`Int`,
-and type constructors, like {lean}`List`, and product, {lit}`×`. In fact, in
-Lean's library, every concrete type other than the universes and every
-type constructor other than dependent arrows is an instance of a general family of
-type constructions known as _inductive types_. It is remarkable that
-it is possible to construct a substantial edifice of mathematics based
-on nothing more than the type universes, dependent arrow types, and inductive
-types; everything else follows from those.
+Lean의 형식적 토대에는 {lean}`Prop`, {lean}`Type 0`, {lean}`Type 1`, {lean}`Type 2`, … 같은 기본 타입이 있으며, {lean}`(x : α) → β`와 같은 의존 함수 타입을 만들 수 있다. 예제에서는 {lean}`Bool`, {lean}`Nat`, {lean}`Int` 같은 다른 타입과 {lean}`List`나 곱 {lit}`×`처럼 타입으로부터 새 타입을 만드는 *타입 생성자*(type constructor)도 사용했다. 실제로 Lean 라이브러리에서 유니버스 이외의 모든 구체적인 타입과 의존 화살표 이외의 모든 타입 생성자는 *귀납적 타입*(inductive type)이라고 부르는 일반적인 타입 구성 방식의 사례다. 타입 유니버스와 의존 화살표 타입, 귀납적 타입만을 바탕으로도 상당한 분량의 수학을 구축할 수 있다. 다른 구성은 모두 이 셋으로부터 얻어진다.
 :::
 
-Intuitively, an inductive type is built up from a specified list of
-constructors. In Lean, the syntax for specifying such a type is as
-follows:
+직관적으로 귀납적 타입은 지정한 생성자 목록으로 구성한다. Lean에서 그러한 타입을 지정하는 구문은 다음과 같다.
 
 :::setup
 ```
@@ -52,50 +42,25 @@ inductive Foo where
   | constructorₙ : ... → Foo
 ```
 
-The intuition is that each constructor specifies a way of building new
-objects of {lean}`Foo`, possibly from previously constructed values. The
-type {lean}`Foo` consists of nothing more than the objects that are
-constructed in this way.
+각 생성자는 새 {lean}`Foo` 대상을 만드는 한 가지 방법을 지정한다. 이미 만든 값을 사용해 새 대상을 만들 수도 있다. 타입 {lean}`Foo`는 오직 이렇게 만든 대상들로만 이루어진다.
 
 
 
-We will see below that the arguments of the constructors can include
-objects of type {lean}`Foo`, subject to a certain “positivity” constraint,
-which guarantees that elements of {lean}`Foo` are built from the bottom
-up. Roughly speaking, each {lit}`...` can be any arrow type constructed from
-{lean}`Foo` and previously defined types, in which {lean}`Foo` appears, if at
-all, only as the “target” of the dependent arrow type.
+아래에서 보겠지만 일정한 ‘양성’ 조건을 만족하면 생성자의 인수에 타입 {lean}`Foo`인 대상이 포함될 수 있다. 이 조건 덕분에 {lean}`Foo`의 원소는 밑에서부터 쌓아 올리는 방식으로 만들어진다. 대략 각 {lit}`...`에는 {lean}`Foo`와 앞서 정의한 타입으로 구성한 화살표 타입을 쓸 수 있다. 그 안에 {lean}`Foo`가 나타난다면 의존 화살표 타입의 ‘목표 타입’에만 나타나야 한다.
 :::
 
-We will provide a number of examples of inductive types. We will also
-consider slight generalizations of the scheme above, to mutually
-defined inductive types, and so-called _inductive families_.
+귀납적 타입의 예를 여러 가지 살펴본다. 위의 방식을 조금 일반화하여 서로를 참조하도록 정의한 귀납적 타입과 이른바 *귀납적 타입족*(inductive family)도 다룬다.
 
-As with the logical connectives, every inductive type comes with
-introduction rules, which show how to construct an element of the
-type, and elimination rules, which show how to “use” an element of the
-type in another construction. The analogy to the logical connectives
-should not come as a surprise; as we will see below, they, too, are
-examples of inductive type constructions. You have already seen the
-introduction rules for an inductive type: they are just the
-constructors that are specified in the definition of the type. The
-elimination rules provide for a principle of recursion on the type,
-which includes, as a special case, a principle of induction as well.
+논리 연산자와 마찬가지로 귀납적 타입마다 원소를 만드는 방법을 나타내는 도입 규칙과, 그 원소를 다른 구성에 ‘사용하는’ 방법을 나타내는 제거 규칙이 있다. 이런 유사성은 자연스럽다. 뒤에서 확인하듯 논리 연산자도 귀납적 타입으로 구성하기 때문이다. 귀납적 타입의 도입 규칙은 이미 살펴보았다. 타입을 정의할 때 지정하는 생성자들이 바로 도입 규칙이다. 제거 규칙은 해당 타입에 대한 재귀 원리를 제공하며, 그 특수한 경우로 귀납 원리도 제공한다.
 
-In the next chapter, we will describe Lean's function definition
-package, which provides even more convenient ways to define functions
-on inductive types and carry out inductive proofs. But because the
-notion of an inductive type is so fundamental, we feel it is important
-to start with a low-level, hands-on understanding. We will start with
-some basic examples of inductive types, and work our way up to more
-elaborate and complex examples.
+다음 장에서는 귀납적 타입 위의 함수를 더 편리하게 정의하고 귀납적 증명을 수행하도록 돕는 Lean의 함수 정의 기능을 설명한다. 귀납적 타입은 워낙 기초적인 개념이므로, 먼저 내부 동작을 구체적인 예로 익히는 것이 중요하다. 기본적인 귀납적 타입에서 시작해 더 정교하고 복잡한 예로 나아간다.
 
-# Enumerated Types
+# 열거 타입
 %%%
 tag := "enumerated-types"
 %%%
 
-The simplest kind of inductive type is a type with a finite, enumerated list of elements.
+가장 단순한 귀납적 타입은 유한한 원소를 하나씩 나열할 수 있는 *열거 타입*(enumerated type)이다.
 
 ```lean
 inductive Weekday where
@@ -108,8 +73,7 @@ inductive Weekday where
   | saturday : Weekday
 ```
 
-The {kw}`inductive` command creates a new type, {leanRef}`Weekday`. The
-constructors all live in the {lit}`Weekday` namespace.
+{kw}`inductive` 명령은 새 타입 {leanRef}`Weekday`를 만든다. 생성자는 모두 이름 공간 {lit}`Weekday`에 속한다.
 
 ```lean
 inductive Weekday where
@@ -132,7 +96,7 @@ open Weekday
 #check monday
 ```
 
-You can omit {leanRef}`: Weekday` when declaring the {leanRef}`Weekday` inductive type.
+귀납적 타입 {leanRef}`Weekday`를 선언할 때 {leanRef}`: Weekday`를 생략할 수 있다.
 
 ```lean
 inductive Weekday where
@@ -157,15 +121,7 @@ inductive Weekday where
   | saturday
 ```
 
-Think of {leanRef}`sunday`, {leanRef}`monday`, ... , {leanRef}`saturday` as
-being distinct elements of {leanRef}`Weekday`, with no other distinguishing
-properties. The elimination principle, {name}`Weekday.rec`, is defined
-along with the type {leanRef}`Weekday` and its constructors. It is also known
-as a _recursor_, and it is what makes the type “inductive”: it allows
-us to define a function on {leanRef}`Weekday` by assigning values
-corresponding to each constructor. The intuition is that an inductive
-type is exhaustively generated by the constructors, and has no
-elements beyond those they construct.
+{leanRef}`sunday`, {leanRef}`monday`, …, {leanRef}`saturday`는 {leanRef}`Weekday`의 서로 다른 원소다. 서로 다르다는 점 외에 원소를 구별하는 다른 성질은 없다. Lean은 타입 {leanRef}`Weekday`와 생성자들을 정의하면서 *제거 원리*(elimination principle) {name}`Weekday.rec`도 함께 정의한다. 이를 *재귀자*(recursor)라고도 한다. 이 기능으로 각 생성자에 해당하는 값을 지정해 {leanRef}`Weekday` 위의 함수를 정의할 수 있으며, 바로 이 기능이 해당 타입을 ‘귀납적’으로 만든다. 직관적으로 귀납적 타입의 모든 원소는 생성자로 만들 수 있다. 생성자로 만든 것 외에는 원소가 없다.
 
 ```signature
 Weekday.rec.{u} {motive : Weekday → Sort u}
@@ -183,8 +139,7 @@ Weekday.rec.{u} {motive : Weekday → Sort u}
 :::
 
 :::leanFirst
-We will use the {kw}`match` expression to define a function from {leanRef}`Weekday`
-to the natural numbers:
+{kw}`match` 식을 써서 {leanRef}`Weekday`에서 자연수로 가는 함수를 정의하자.
 
 ```lean
 inductive Weekday where
@@ -215,9 +170,7 @@ def numberOfDay (d : Weekday) : Nat :=
 #eval numberOfDay Weekday.tuesday -- message: 3
 ```
 
-When using Lean's logic, the {kw}`match` expression is compiled using the _recursor_ {leanRef}`Weekday.rec` generated when
-you declare the inductive type. This ensures that the resulting term is well-defined in the type theory. For compiled code,
-{kw}`match` is compiled as in other functional programming languages.
+Lean의 논리 안에서 {kw}`match` 식을 처리할 때는 귀납적 타입을 선언하면서 만들어진 재귀자 {leanRef}`Weekday.rec`를 사용해 컴파일한다. 따라서 그 결과로 나온 항이 타입 이론 안에서 올바르게 정의되었음을 보장할 수 있다. 실행 코드를 컴파일할 때 {kw}`match`는 다른 함수형 프로그래밍 언어에서처럼 컴파일한다.
 :::
 
 ```lean
@@ -253,10 +206,7 @@ set_option pp.all true
 ```
 
 :::leanFirst
-When declaring an inductive datatype, you can use {leanRef}`deriving Repr` to instruct
-Lean to generate a function that converts {leanRef}`Weekday` objects into text.
-This function is used by the {kw}`#eval` command to display {leanRef}`Weekday` objects.
-If no {lean}`Repr` exists, {kw}`#eval` attempts to derive one on the spot.
+귀납적 데이터 타입을 선언할 때 {leanRef}`deriving Repr`라고 적으면 Lean은 {leanRef}`Weekday` 대상을 텍스트로 변환하는 함수를 생성한다. {kw}`#eval` 명령은 이 함수를 사용해 {leanRef}`Weekday` 대상을 표시한다. {lean}`Repr`가 없으면 {kw}`#eval`이 그 자리에서 생성하려고 시도한다.
 
 ```lean
 inductive Weekday where
@@ -275,13 +225,10 @@ open Weekday
 ```
 :::
 
-It is often useful to group definitions and theorems related to a
-structure in a namespace with the same name. For example, we can put
-the {leanRef}`numberOfDay` function in the {lit}`Weekday` namespace. We are
-then allowed to use the shorter name when we open the namespace.
+구조체와 관련된 정의와 정리를 구조체와 이름이 같은 이름 공간에 모아 두면 유용할 때가 많다. 예를 들어 함수 {leanRef}`numberOfDay`를 이름 공간 {lit}`Weekday`에 둘 수 있다. 그 이름 공간을 열면 짧은 이름으로 함수를 참조할 수 있다.
 
 :::leanFirst
-We can define functions from {leanRef}`Weekday` to {leanRef}`Weekday`:
+{leanRef}`Weekday`에서 {leanRef}`Weekday`로 가는 함수도 정의할 수 있다.
 
 ```lean
 inductive Weekday where
@@ -327,9 +274,7 @@ end Weekday
 :::
 
 :::leanFirst
-How can we prove the general theorem that {leanRef}`next (previous d) = d`
-for any Weekday {leanRef}`d`? You can use {kw}`match` to provide a proof of the claim for each
-constructor:
+임의의 요일 {leanRef}`d`에 대해 {leanRef}`next (previous d) = d`라는 일반적인 정리를 어떻게 증명할 수 있을까? {kw}`match`를 사용해 생성자마다 해당 주장의 증명을 제시할 수 있다.
 
 ```lean
 inductive Weekday where
@@ -373,7 +318,7 @@ theorem next_previous (d : Weekday) : next (previous d) = d :=
 ```
 :::
 
-Using a tactic proof, we can be even more concise:
+택틱 증명을 사용하면 더 간결하게 쓸 수 있다.
 
 ```lean
 inductive Weekday where
@@ -409,17 +354,11 @@ theorem next_previous (d : Weekday) : next (previous d) = d := by
   cases d <;> rfl
 ```
 
-{ref "tactics-for-inductive-types"}[Tactics for Inductive Types] below will introduce additional
-tactics that are specifically designed to make use of inductive types.
+아래 {ref "tactics-for-inductive-types"}[귀납적 타입을 위한 택틱]에서는 귀납적 타입을 다루는 데 특화된 택틱을 더 소개한다.
 
-Notice that, under the {tech}[propositions-as-types] correspondence, we can
-use {kw}`match` to prove theorems as well as define functions.  In other
-words, under the {tech}[propositions-as-types] correspondence, the proof by
-cases is a kind of definition by cases, where what is being “defined”
-is a proof instead of a piece of data.
+{tech (key := "propositions-as-types")}[타입으로서의 명제]의 대응에 따르면 {kw}`match`로 함수를 정의할 뿐 아니라 정리도 증명할 수 있다. 다시 말해 {tech (key := "propositions-as-types")}[타입으로서의 명제] 관점에서 경우를 나누는 증명은 경우를 나누는 정의의 한 종류다. 여기서 ‘정의하는’ 것은 데이터가 아니라 증명이다.
 
-The {lean}`Bool` type in the Lean library is an instance of
-enumerated type.
+Lean 라이브러리의 {lean}`Bool`은 열거 타입의 한 예다.
 
 ```lean
 namespace Hidden
@@ -431,18 +370,10 @@ inductive Bool where
 end Hidden
 ```
 
-(To run these examples, we put them in a namespace called {lit}`Hidden`,
-so that a name like {leanRef}`Bool` does not conflict with the {lean}`Bool` in
-the standard library. This is necessary because these types are part
-of the Lean “prelude” that is automatically imported when the system
-is started.)
+(이 예제를 실행하려고 이름 공간 {lit}`Hidden`에 넣었다. 그래야 {leanRef}`Bool`과 같은 이름이 표준 라이브러리의 {lean}`Bool`과 충돌하지 않는다. 이 타입들은 시스템을 시작할 때 자동으로 불러오는 Lean의 ‘프렐류드’에 포함되므로 이름 공간을 따로 두어야 한다.)
 
 
-As an exercise, you should think about what the introduction and
-elimination rules for these types do. As a further exercise, we
-suggest defining boolean operations {lean}`and`, {lean}`or`, {lean}`not` on the
-{leanRef}`Bool` type, and verifying common identities. Note that you can define a
-binary operation like {leanRef}`and` using {kw}`match`:
+연습 삼아 이 타입들의 도입 규칙과 제거 규칙이 어떤 일을 하는지 생각해 보라. 더 나아가 타입 {leanRef}`Bool`의 불리언 연산 {lean}`and`, {lean}`or`, {lean}`not`을 정의하고 자주 쓰는 항등식을 검증해 보라. {leanRef}`and`와 같은 이항 연산은 {kw}`match`를 써서 정의할 수 있다.
 
 ```lean
 namespace Hidden
@@ -455,9 +386,9 @@ def and (a b : Bool) : Bool :=
 end Hidden
 ```
 
-Similarly, most identities can be proved by introducing suitable {kw}`match`, and then using {lean}`rfl`.
+마찬가지로 대부분의 항등식은 적절한 {kw}`match`를 도입한 뒤 {lean}`rfl`로 증명할 수 있다.
 
-# Constructors with Arguments
+# 인수가 있는 생성자
 %%%
 tag := "constructors-with-arguments"
 %%%
@@ -468,11 +399,7 @@ variable (α : Type u) (β : Type v) (a : α) (b : β)
 ```
 
 
-Enumerated types are a very special case of inductive types, in which
-the constructors take no arguments at all. In general, a
-“construction” can depend on data, which is then represented in the
-constructed argument. Consider the definitions of the product type and
-sum type in the library:
+열거 타입은 생성자가 인수를 전혀 받지 않는, 귀납적 타입의 특수한 경우다. 일반적으로 대상을 구성할 때 데이터를 인수로 받을 수 있으며, 그 데이터는 만들어진 값에 담긴다. 라이브러리의 곱 타입과 합 타입 정의를 살펴보자.
 
 ```lean
 namespace Hidden
@@ -487,14 +414,7 @@ inductive Sum (α : Type u) (β : Type v) where
 end Hidden
 ```
 
-Consider what is going on in these examples.
-The product type has one constructor, {lean}`Prod.mk`,
-which takes two arguments. To define a function on {leanRef}`Prod α β`, we
-can assume the input is of the form {lean}`Prod.mk a b`, and we have to
-specify the output, in terms of {leanRef}`a` and {leanRef}`b`. We can use this to
-define the two projections for {leanRef}`Prod`. Remember that the standard
-library defines notation {lean}`α × β` for {leanRef}`Prod α β` and {lean}`(a, b)` for
-{lean}`Prod.mk a b`.
+이 예들의 동작을 살펴보자. 곱 타입에는 두 인수를 받는 생성자 {lean}`Prod.mk`가 하나 있다. {leanRef}`Prod α β` 위에 함수를 정의하려면 입력이 {lean}`Prod.mk a b` 형태라고 가정하고, {leanRef}`a`와 {leanRef}`b`를 사용해 출력값을 지정한다. 이 방식으로 {leanRef}`Prod`의 두 사영을 정의할 수 있다. 표준 라이브러리에서는 {leanRef}`Prod α β`를 {lean}`α × β`로, {lean}`Prod.mk a b`를 {lean}`(a, b)`로 표기한다.
 
 ```lean
 namespace Hidden
@@ -512,10 +432,7 @@ def snd {α : Type u} {β : Type v} (p : Prod α β) : β :=
 end Hidden
 ```
 
-The function {leanRef}`fst` takes a pair, {leanRef}`p`. The {kw}`match` interprets
-{leanRef}`p` as a pair, {leanRef}`Prod.mk a b`. Recall also from {ref "dependent-type-theory"}[Dependent Type Theory]
-that to give these definitions the greatest generality possible, we allow
-the types {leanRef}`α` and {leanRef}`β` to belong to any universe.
+함수 {leanRef}`fst`는 쌍 {leanRef}`p`를 받는다. {kw}`match`는 {leanRef}`p`를 쌍 {leanRef}`Prod.mk a b`로 해석한다. {ref "dependent-type-theory"}[의존 타입 이론]에서 본 것처럼, 정의를 최대한 일반적으로 만들기 위해 타입 {leanRef}`α`와 {leanRef}`β`가 임의의 유니버스에 속할 수 있도록 했다.
 
 :::
 :::setup
@@ -524,8 +441,7 @@ universe u_2 u_3 u_1
 variable (b : Bool) {α : Type u} {t1 t2 : α}
 ```
 
-Here is another example where we use the recursor {lean (type := "{α : Type u_2} → {β : Type u_3} → {motive : α × β → Sort u_1} → (t : α × β) → ((fst : α) → (snd : β) → motive (fst, snd)) → motive t")}`Prod.casesOn` instead
-of {kw}`match`.
+다음 예에서는 {kw}`match` 대신 재귀자 {lean (type := "{α : Type u_2} → {β : Type u_3} → {motive : α × β → Sort u_1} → (t : α × β) → ((fst : α) → (snd : β) → motive (fst, snd)) → motive t")}`Prod.casesOn`을 사용한다.
 
 ```lean
 def prod_example (p : Bool × Nat) : Nat :=
@@ -537,13 +453,7 @@ def prod_example (p : Bool × Nat) : Nat :=
 #eval prod_example (false, 3)
 ```
 
-The argument {leanRef}`motive` is used to specify the type of the object you want to
-construct, and it is a function because it may depend on the pair.
-The {leanRef}`cond` function is a boolean conditional: {lean}`cond b t1 t2`
-returns {lean}`t1` if {lean}`b` is true, and {lean}`t2` otherwise.
-The function {leanRef}`prod_example` takes a pair consisting of a boolean,
-{leanRef}`b`, and a number, {leanRef}`n`, and returns either {leanRef}`2 * n` or {leanRef}`2 * n + 1`
-according to whether {leanRef}`b` is true or false.
+인수 {leanRef}`motive`는 만들 대상의 타입을 지정한다. 그 타입이 쌍의 값에 의존할 수 있으므로 이 인수는 함수다. {leanRef}`cond`는 불리언 조건 함수다. {lean}`cond b t1 t2`는 {lean}`b`가 참이면 {lean}`t1`을, 거짓이면 {lean}`t2`를 반환한다. 함수 {leanRef}`prod_example`은 불리언 {leanRef}`b`와 수 {leanRef}`n`으로 이루어진 쌍을 받아, {leanRef}`b`가 참인지 거짓인지에 따라 {leanRef}`2 * n` 또는 {leanRef}`2 * n + 1`을 반환한다.
 :::
 
 :::setup
@@ -552,13 +462,7 @@ open Sum
 variable {α : Type u} {β : Type v} (a : α) (b : β)
 ```
 
-In contrast, the sum type has _two_ constructors, {lean}`inl` and {lean}`inr`
-(for “insert left” and “insert right”), each of which takes _one_
-(explicit) argument. To define a function on {lean}`Sum α β`, we have to
-handle two cases: either the input is of the form {lean}`inl a`, in which
-case we have to specify an output value in terms of {leanRef}`a`, or the
-input is of the form {lean}`inr b`, in which case we have to specify an
-output value in terms of {leanRef}`b`.
+합 타입에는 생성자가 _두_ 개 있다. {lean}`inl`은 ‘왼쪽에 넣기’, {lean}`inr`은 ‘오른쪽에 넣기’를 뜻하며, 각각 명시적 인수를 _하나_ 받는다. {lean}`Sum α β` 위에 함수를 정의하려면 두 경우를 다루어야 한다. 입력이 {lean}`inl a` 형태이면 {leanRef}`a`로 출력값을 정하고, 입력이 {lean}`inr b` 형태이면 {leanRef}`b`로 출력값을 정한다.
 
 ```lean
 def sum_example (s : Sum Nat Nat) : Nat :=
@@ -579,10 +483,7 @@ open Sum
 variable (n : Nat)
 ```
 
-This example is similar to the previous one, but now an input to
-{leanRef}`sum_example` is implicitly either of the form {lean}`inl n` or {lean}`inr n`.
-In the first case, the function returns {lean}`2 * n`, and the second
-case, it returns {lean}`2 * n + 1`.
+앞 예와 비슷하지만 이번에 {leanRef}`sum_example`의 입력은 {lean}`inl n`과 {lean}`inr n` 형태 가운데 하나다. 첫 번째 경우에는 {lean}`2 * n`을, 두 번째 경우에는 {lean}`2 * n + 1`을 반환한다.
 
 :::
 
@@ -593,29 +494,15 @@ open Sum
 ```
 
 
-Notice that the product type depends on parameters {lean}`α β : Type`
-which are arguments to the constructors as well as {lean}`Prod`. Lean
-detects when these arguments can be inferred from later arguments to a
-constructor or the return type, and makes them implicit in that case.
+곱 타입은 매개변수 {lean}`α β : Type`에 의존한다. 이는 {lean}`Prod`의 인수이면서 생성자의 인수이기도 하다. Lean은 생성자의 뒤쪽 인수나 반환 타입으로부터 이 인수를 알아낼 수 있는지 판단하고, 그럴 수 있으면 암시적 인수로 만든다.
 
-In {ref "defining-the-natural-numbers"}[Defining the Natural Numbers]
-we will see what happens when the
-constructor of an inductive type takes arguments from the inductive
-type itself. What characterizes the examples we consider in this
-section is that each constructor relies only on previously specified types.
+{ref "defining-the-natural-numbers"}[자연수 정의하기]에서는 귀납적 타입의 생성자가 자기 타입의 값을 인수로 받을 때 어떻게 되는지 살펴본다. 이 절의 예에서는 생성자마다 앞서 지정한 타입에만 의존한다.
 
-Notice that a type with multiple constructors is disjunctive: an
-element of {lean}`Sum α β` is either of the form {lean}`inl a` _or_ of the
-form {lean}`inl b`. A constructor with multiple arguments introduces
-conjunctive information: from an element {lean}`Prod.mk a b` of
-{lean}`Prod α β` we can extract {leanRef}`a` _and_ {leanRef}`b`. An arbitrary inductive type can
-include both features, by having any number of constructors, each of
-which takes any number of arguments.
+생성자가 여러 개인 타입은 논리합과 비슷하다. {lean}`Sum α β`의 원소는 {lean}`inl a` 형태_이거나_ {lean}`inl b` 형태다. 여러 인수를 받는 생성자는 논리곱에 해당하는 정보를 넣는다. {lean}`Prod α β`의 원소 {lean}`Prod.mk a b`에서 {leanRef}`a`_와_ {leanRef}`b`를 모두 꺼낼 수 있다. 귀납적 타입에는 생성자마다 임의 개수의 인수를 둘 수 있고 생성자 수도 임의로 정할 수 있으므로 두 특징이 함께 나타날 수 있다.
 
 :::
 
-As with function definitions, Lean's inductive definition syntax will
-let you put named arguments to the constructors before the colon:
+함수 정의에서와 같이 Lean의 귀납적 정의 구문에서도 생성자에 이름 붙인 인수를 콜론 앞에 적을 수 있다.
 
 ```lean
 namespace Hidden
@@ -630,15 +517,9 @@ inductive Sum (α : Type u) (β : Type v) where
 end Hidden
 ```
 
-The results of these definitions are essentially the same as the ones given earlier in this section.
+이 정의들의 결과는 이 절 앞에서 본 정의의 결과와 본질적으로 같다.
 
-A type, like {leanRef}`Prod`, that has only one constructor is purely
-conjunctive: the constructor simply packs the list of arguments into a
-single piece of data, essentially a tuple where the type of subsequent
-arguments can depend on the type of the initial argument. We can also
-think of such a type as a “record” or a “structure”. In Lean, the
-keyword {kw}`structure` can be used to define such an inductive type as
-well as its projections, at the same time.
+{leanRef}`Prod`처럼 생성자가 하나뿐인 타입은 순전히 논리곱과 비슷하다. 생성자가 인수 목록을 데이터 하나로 묶는다. 본질적으로 뒤쪽 인수의 타입이 앞 인수의 타입에 의존할 수 있는 튜플이다. 이런 타입을 ‘레코드’ 또는 ‘구조체’로 볼 수도 있다. Lean에서는 {kw}`structure` 키워드로 이런 귀납적 타입과 그 사영을 한꺼번에 정의할 수 있다.
 
 ```lean
 namespace Hidden
@@ -651,14 +532,9 @@ structure Prod (α : Type u) (β : Type v) where
 end Hidden
 ```
 
-This example simultaneously introduces the inductive type, {leanRef}`Prod`,
-its constructor, {leanRef}`mk`, the usual eliminators ({lit}`rec` and
-{lit}`recOn`), as well as the projections, {leanRef}`fst` and {leanRef}`snd`, as
-defined above.
+이 예제는 귀납적 타입 {leanRef}`Prod`, 그 생성자 {leanRef}`mk`, 일반적인 *제거자*(eliminator)인 {lit}`rec`과 {lit}`recOn`, 위에서 정의한 사영 {leanRef}`fst`와 {leanRef}`snd`를 한꺼번에 도입한다.
 
-If you do not name the constructor, Lean uses {lit}`mk` as a default. For
-example, the following defines a record to store a color as a triple
-of RGB values:
+생성자에 이름을 주지 않으면 Lean은 기본값으로 {lit}`mk`를 쓴다. 예를 들어 다음은 색을 RGB의 세 값으로 저장하는 레코드를 정의한다.
 
 ```lean
 structure Color where
@@ -672,13 +548,9 @@ def yellow := Color.mk 255 255 0
 #eval Color.red yellow
 ```
 
-The definition of {leanRef}`yellow` forms the record with the three values
-shown, and the projection {leanRef}`Color.red` returns the red component.
+{leanRef}`yellow`의 정의는 표시된 값 세 개로 레코드를 만들고, 사영 {leanRef}`Color.red`는 빨간색 성분을 반환한다.
 
-The {kw}`structure` command is especially useful for defining algebraic
-structures, and Lean provides substantial infrastructure to support
-working with them. Here, for example, is the definition of a
-semigroup:
+{kw}`structure` 명령은 대수 구조를 정의할 때 특히 유용하며, Lean은 이를 다루는 데 필요한 기능을 폭넓게 제공한다. 예를 들어 다음은 반군의 정의다.
 
 ```lean
 structure Semigroup where
@@ -687,10 +559,10 @@ structure Semigroup where
   mul_assoc : ∀ a b c, mul (mul a b) c = mul a (mul b c)
 ```
 
-We will see more examples in the chapter on {ref "structures-and-records"}[structures and records].
+{ref "structures-and-records"}[구조체와 레코드] 장에서는 예를 더 살펴본다.
 
 :::leanFirst
-We have already discussed the dependent product type {leanRef}`Sigma`:
+의존 곱 타입 {leanRef}`Sigma`는 이미 살펴보았다.
 
 ```lean
 namespace Hidden
@@ -702,7 +574,7 @@ end Hidden
 ```
 :::
 
-Two more examples of inductive types in the library are the following:
+라이브러리에 있는 귀납적 타입의 예를 두 가지 더 보자.
 
 ```lean
 namespace Hidden
@@ -722,39 +594,20 @@ end Hidden
 variable {α : Type u} {β : Type v} {γ : Type u'} (b : β) (f : α → Option β) (a : α)
 ```
 
-In the semantics of dependent type theory, there is no built-in notion
-of a partial function. Every element of a function type {lean}`α → β` or a
-dependent function type {lean}`(a : α) → β` is assumed to have a value
-at every input. The {lean}`Option` type provides a way of representing partial functions. An
-element of {lean}`Option β` is either {lean}`none` or of the form {lean}`some b`,
-for some value {lean}`b : β`. Thus we can think of an element {lean}`f` of the
-type {lean}`α → Option β` as being a partial function from {lean}`α` to {lean}`β`:
-for every {lean}`a : α`, {lean}`f a` either returns {lean (type := "Option β")}`none`, indicating
-{lean}`f a` is “undefined”, or {lean}`some b`.
+의존 타입 이론의 의미론에는 *부분 함수*(partial function) 개념이 기본으로 들어 있지 않다. 함수 타입 {lean}`α → β`나 의존 함수 타입 {lean}`(a : α) → β`의 원소는 모든 입력에서 값을 갖는다고 가정한다. {lean}`Option` 타입으로 부분 함수를 표현할 수 있다. {lean}`Option β`의 원소는 {lean}`none`이거나 어떤 값 {lean}`b : β`에 대한 {lean}`some b` 형태다. 따라서 타입 {lean}`α → Option β`의 원소 {lean}`f`를 {lean}`α`에서 {lean}`β`로 가는 부분 함수로 생각할 수 있다. 각 {lean}`a : α`에 대해 {lean}`f a`가 {lean (type := "Option β")}`none`을 반환하면 {lean}`f a`의 결과가 ‘정의되지 않음’을 뜻하고, 값이 있으면 {lean}`some b`를 반환한다.
 
-An element of {lean}`Inhabited α` is simply a witness to the fact that
-there is an element of {lean}`α`. Later, we will see that {lean}`Inhabited` is
-an example of a _type class_ in Lean: Lean can be instructed that
-suitable base types are inhabited, and can automatically infer that
-other constructed types are inhabited on that basis.
+{lean}`Inhabited α`의 원소는 {lean}`α`의 원소가 존재함을 보여 주는 구체적인 값, 즉 *증인*(witness)이다. 뒤에서 보겠지만 {lean}`Inhabited`는 Lean의 타입 클래스의 한 예다. 적절한 기본 타입에 원소가 있다고 Lean에 알려 주면, Lean은 이를 바탕으로 다른 구성된 타입에도 원소가 있음을 자동으로 추론할 수 있다.
 
-As exercises, we encourage you to develop a notion of composition for
-partial functions from {lean}`α` to {lean}`β` and {lean}`β` to {lean}`γ`, and show
-that it behaves as expected. We also encourage you to show that
-{lean}`Bool` and {lean}`Nat` are inhabited, that the product of two inhabited
-types is inhabited, and that the type of functions to an inhabited
-type is inhabited.
+연습 삼아 {lean}`α`에서 {lean}`β`로 가는 부분 함수와 {lean}`β`에서 {lean}`γ`로 가는 부분 함수의 합성을 정의하고, 예상대로 동작함을 보여라. 또 {lean}`Bool`과 {lean}`Nat`에 원소가 있고, 원소가 있는 두 타입의 곱에도 원소가 있으며, 원소가 있는 타입을 공역으로 갖는 함수 타입에도 원소가 있음을 보여라.
 
 :::
 
-# Inductively Defined Propositions
+# 귀납적으로 정의한 명제
 %%%
 tag := "inductively-defined-propositions"
 %%%
 
-Inductively defined types can live in any type universe, including the
-bottom-most one, {lean}`Prop`. In fact, this is exactly how the logical
-connectives are defined.
+귀납적으로 정의한 타입은 가장 낮은 {lean}`Prop`를 포함해 어느 타입 유니버스에나 속할 수 있다. 실제로 논리 연산자를 바로 이 방식으로 정의한다.
 
 ```lean
 namespace Hidden
@@ -779,18 +632,10 @@ end Hidden
 variable (p : Prop) (hp : p) (α : Type u) (β : Type v)
 ```
 
-You should think about how these give rise to the introduction and
-elimination rules that you have already seen. There are rules that
-govern what the eliminator of an inductive type can eliminate _to_,
-that is, what kinds of types can be the target of a recursor. Roughly
-speaking, what characterizes inductive types in {lean}`Prop` is that one
-can only eliminate to other types in {lean}`Prop`. This is consistent with
-the understanding that if {lean}`p : Prop`, an element {lean}`hp : p` carries
-no data. There is a small exception to this rule, however, which we
-will discuss below, in {ref "inductive-families"}[Inductive Families].
+이 정의에서 이미 본 도입 규칙과 제거 규칙이 어떻게 나오는지 생각해 보라. 귀납적 타입의 제거자가 어떤 타입으로 제거할 수 있는지, 즉 어떤 타입을 재귀자의 목표로 삼을 수 있는지는 규칙으로 정해져 있다. 대략 말하면 {lean}`Prop`에 속하는 귀납적 타입은 {lean}`Prop`에 속하는 다른 타입으로만 제거할 수 있다. 이는 {lean}`p : Prop`의 원소 {lean}`hp : p`에 데이터가 들어 있지 않다는 점과 일치한다. 다만 이 규칙에는 작은 예외가 있으며, 아래 {ref "inductive-families"}[귀납적 타입족]에서 살펴본다.
 
 
-Even the existential quantifier is inductively defined:
+존재 양화사도 귀납적으로 정의한다.
 
 ```lean
 namespace Hidden
@@ -801,15 +646,10 @@ inductive Exists {α : Sort u} (p : α → Prop) : Prop where
 end Hidden
 ```
 
-Keep in mind that the notation {lean}`∃ x : α, p` is syntactic sugar for {lean}`Exists (fun x : α => p)`.
+표기 {lean}`∃ x : α, p`는 {lean}`Exists (fun x : α => p)`의 구문 설탕임을 기억하자.
 
 
-The definitions of {lean}`False`, {lean}`True`, {lean}`And`, and {lean}`Or` are
-perfectly analogous to the definitions of {lean}`Empty`, {lean}`Unit`,
-{lean}`Prod`, and {lean}`Sum`. The difference is that the first group yields
-elements of {lean}`Prop`, and the second yields elements of {lean}`Type u` for
-some {leanRef}`u`. In a similar way, {leanRef}`∃ x : α, p` is a {lean}`Prop`-valued
-variant of {lean}`Σ x : α, β`.
+{lean}`False`, {lean}`True`, {lean}`And`, {lean}`Or`의 정의는 각각 {lean}`Empty`, {lean}`Unit`, {lean}`Prod`, {lean}`Sum`의 정의와 같은 구조다. 차이는 앞의 그룹이 {lean}`Prop`의 원소를, 뒤의 그룹이 어떤 {leanRef}`u`에 대한 {lean}`Type u`의 원소를 만든다는 점이다. 마찬가지로 {leanRef}`∃ x : α, p`는 {lean}`Σ x : α, β`에 대응하지만 결과가 {lean}`Prop`에 속한다.
 
 :::
 
@@ -818,9 +658,7 @@ variant of {lean}`Σ x : α, β`.
 variable (α : Type u) (β : Type v) (p : Prop)
 ```
 
-This is a good place to mention another inductive type, denoted
-{lean}`{x : α // p}`, which is sort of a hybrid between
-{lean}`∃ x : α, p` and {lean}`Σ x : α, β`.
+여기서 또 다른 귀납적 타입 {lean}`{x : α // p}`를 소개하자. 이 타입은 {lean}`∃ x : α, p`와 {lean}`Σ x : α, β`의 성격을 함께 갖는다.
 
 ```lean
 namespace Hidden
@@ -837,7 +675,7 @@ variable {α : Type u} {p : α → Prop}
 ```
 
 :::leanFirst
-In fact, in Lean, {leanRef}`Subtype` is defined using the structure command:
+Lean에서 *서브타입*(subtype) {leanRef}`Subtype`은 구조체 명령으로 정의한다.
 
 ```lean
 namespace Hidden
@@ -850,24 +688,17 @@ end Hidden
 ```
 
 
-The notation {lean}`{x : α // p x}` is syntactic sugar for {lean}`Subtype (fun x : α => p x)`.
-It is modeled after subset notation in set theory: the idea is that {leanRef}`{x : α // p x}`
-denotes the collection of elements of {leanRef}`α` that have property {leanRef}`p`.
+표기 {lean}`{x : α // p x}`는 {lean}`Subtype (fun x : α => p x)`의 구문 설탕이다. 집합론의 부분집합 표기를 본뜬 것으로, {leanRef}`{x : α // p x}`는 성질 {leanRef}`p`를 갖는 {leanRef}`α`의 원소를 모은 타입을 나타낸다.
 :::
 
 ::::
 
-# Defining the Natural Numbers
+# 자연수 정의하기
 %%%
 tag := "defining-the-natural-numbers"
 %%%
 
-The inductively defined types we have seen so far are “flat”:
-constructors wrap data and insert it into a type, and the
-corresponding recursor unpacks the data and acts on it. Things get
-much more interesting when the constructors act on elements of the
-very type being defined. A canonical example is the type {lean}`Nat` of
-natural numbers:
+지금까지 본 귀납적 타입은 ‘평평하다’. 생성자가 데이터를 묶어 타입에 넣으면 해당 재귀자는 데이터를 풀어 사용한다. 반면 생성자가 지금 정의하는 타입의 원소에 작용하면 더 흥미로운 일이 생긴다. 대표적인 예가 자연수 타입 {lean}`Nat`이다.
 
 ```lean
 namespace Hidden
@@ -885,27 +716,10 @@ open Nat
 variable {motive : Nat → Sort u} {f : (n : Nat) → motive n} {n : Nat}
 ```
 
-There are two constructors. We start with {lean}`zero : Nat`; it takes
-no arguments, so we have it from the start. In contrast, the
-constructor {lean}`succ` can only be applied to a previously constructed
-{lean}`Nat`. Applying it to {lean}`zero` yields {lean}`succ zero : Nat`. Applying
-it again yields {lean}`succ (succ zero) : Nat`, and so on. Intuitively,
-{lean}`Nat` is the “smallest” type with these constructors, meaning that
-it is exhaustively (and freely) generated by starting with {lean}`zero`
-and applying {lean}`succ` repeatedly.
+생성자는 두 개다. 먼저 {lean}`zero : Nat`은 인수를 받지 않으므로 처음부터 쓸 수 있다. 한편 생성자 {lean}`succ`는 이미 만든 {lean}`Nat` 값에만 적용할 수 있다. 이를 {lean}`zero`에 적용하면 {lean}`succ zero : Nat`을 얻고, 한 번 더 적용하면 {lean}`succ (succ zero) : Nat`을 얻는다. 같은 방식으로 계속 진행할 수 있다. 직관적으로 {lean}`Nat`은 이 두 생성자를 가진 ‘가장 작은’ 타입이다. 즉, {lean}`zero`에서 시작해 {lean}`succ`를 반복해 적용하면 그 원소가 모두 자유롭게 생성된다.
 
 
-As before, the recursor for {lean}`Nat` is designed to define a dependent
-function {lean}`f` from {lean}`Nat` to any domain, that is, an element {lean}`f`
-of {lean}`(n : Nat) → motive n` for some {lean}`motive : Nat → Sort u`.
-It has to handle two cases: the case where the input is {lean}`zero`, and the case where
-the input is of the form {lean}`succ n` for some {lean}`n : Nat`. In the first
-case, we simply specify a target value with the appropriate type, as
-before. In the second case, however, the recursor can assume that a
-value of {lean}`f` at {lean}`n` has already been computed. As a result, the
-next argument to the recursor specifies a value for {lean}`f (succ n)` in
-terms of {lean}`n` and {lean}`f n`. If we check the type of the recursor,
-you find the following:
+앞선 예와 마찬가지로 {lean}`Nat`의 재귀자는 {lean}`Nat` 위의 의존 함수 {lean}`f`를 정의하기 위한 것이다. 즉, 어떤 {lean}`motive : Nat → Sort u`에 대해 {lean}`(n : Nat) → motive n`에 속하는 원소 {lean}`f`를 만든다. 입력이 {lean}`zero`인 경우와, 어떤 {lean}`n : Nat`에 대해 입력이 {lean}`succ n`인 경우를 다루어야 한다. 첫 경우에는 이전과 같이 적절한 타입의 출력값을 지정하면 된다. 두 번째 경우에는 재귀자가 {lean}`n`에서의 {lean}`f` 값을 이미 계산했다고 가정할 수 있다. 따라서 재귀자의 다음 인수는 {lean}`n`과 {lean}`f n`을 사용해 {lean}`f (succ n)`의 값을 지정한다. 재귀자의 타입을 확인하면 다음과 같다.
 :::
 
 ```signature
@@ -916,14 +730,9 @@ Nat.rec.{u} :
   (t : Nat) → motive t
 ```
 
-The implicit argument, {leanRef}`motive`, is the codomain of the function being defined.
-In type theory it is common to say {leanRef}`motive` is the _motive_ for the elimination/recursion,
-since it describes the kind of object we wish to construct.
-The next two arguments specify how to compute the zero and successor cases, as described above.
-They are also known as the _minor premises_.
-Finally, the {leanRef}`t : Nat` is the input to the function. It is also known as the _major premise_.
+암시적 인수 {leanRef}`motive`는 정의하는 함수의 공역을 정한다. 우리가 어떤 종류의 대상을 만들 것인지 나타내므로 타입 이론에서는 보통 {leanRef}`motive`를 제거 또는 재귀의 *동기*(motive)라고 한다. 이어지는 두 인수는 위에서 설명한 것처럼 영과 후속자에 대해 값을 구하는 방법을 지정한다. 이들을 *소전제*(minor premises)라고도 한다. 마지막 {leanRef}`t : Nat`은 함수의 입력이며, *대전제*(major premise)라고도 한다.
 
-The {name}`Nat.recOn` is similar to {name}`Nat.rec` but the major premise occurs before the minor premises.
+{name}`Nat.recOn`은 {name}`Nat.rec`와 비슷하지만 대전제가 소전제보다 앞에 온다.
 
 ```signature
 Nat.recOn.{u} :
@@ -944,11 +753,7 @@ variable {n m : Nat}
 open Nat
 ```
 
-Consider, for example, the addition function {lean}`add m n` on the
-natural numbers. Fixing {lean}`m`, we can define addition by recursion on
-{lean}`n`. In the base case, we set {lean}`add m zero` to {lean}`m`. In the
-successor step, assuming the value {lean}`add m n` is already determined,
-we define {lean}`add m (succ n)` to be {lean}`succ (add m n)`.
+예를 들어 자연수 덧셈 함수 {lean}`add m n`을 생각해 보자. {lean}`m`을 고정하면 {lean}`n`에 대한 재귀로 덧셈을 정의할 수 있다. *기저 사례*(base case)에서는 {lean}`add m zero`를 {lean}`m`으로 정한다. 후속자 단계에서는 {lean}`add m n`의 값이 이미 정해졌다고 가정하고 {lean}`add m (succ n)`을 {lean}`succ (add m n)`으로 정의한다.
 :::
 
 ```lean
@@ -972,9 +777,7 @@ end Hidden
 ```
 
 
-It is useful to put such definitions into a namespace, {lean}`Nat`. We can
-then go on to define familiar notation in that namespace. The two
-defining equations for addition now hold definitionally:
+이러한 정의는 이름 공간 {lean}`Nat`에 두면 유용하다. 이어서 그 이름 공간 안에서 익숙한 표기법을 정의할 수 있다. 이제 덧셈을 정의하는 두 등식은 정의적으로 성립한다.
 
 ```lean
 namespace Hidden
@@ -1001,9 +804,7 @@ end Nat
 end Hidden
 ```
 
-We will explain how the {kw}`instance` command works in
-the {ref "type-classes"}[Type Classes] chapter. In the examples below, we will use
-Lean's version of the natural numbers.
+{kw}`instance` 명령의 동작은 {ref "type-classes"}[타입 클래스] 장에서 설명한다. 다음 예제에서는 Lean이 제공하는 자연수를 쓴다.
 
 ::::leanFirst
 
@@ -1012,11 +813,7 @@ Lean's version of the natural numbers.
 variable {n : Nat} {motive : Nat → Sort u} {ih : motive n}
 ```
 
-Proving a fact like {lean}`0 + n = n`, however, requires a proof by induction.
-As observed above, the induction principle is just a special case of the recursion principle,
-when the codomain {lean}`motive n` is an element of {lean}`Prop`. It represents the familiar
-pattern of an inductive proof: to prove {lean}`∀ n, motive n`, first prove {lean}`motive 0`,
-and then, for arbitrary {lean}`n`, assume {lean}`ih : motive n` and prove {lean}`motive (n + 1)`.
+하지만 {lean}`0 + n = n`과 같은 사실을 보이려면 귀납적 증명이 필요하다. 앞서 보았듯 귀납 원리는 공역 {lean}`motive n`이 {lean}`Prop`에 속할 때의 재귀 원리다. 익숙한 귀납적 증명의 절차를 나타낸다. {lean}`∀ n, motive n`을 증명하려면 우선 {lean}`motive 0`을 증명한다. 그런 다음 임의의 {lean}`n`에 대해 {lean}`ih : motive n`을 가정하고 {lean}`motive (n + 1)`을 증명한다.
 :::
 
 ```lean
@@ -1039,10 +836,7 @@ end Hidden
 
 ::::
 
-Notice that, once again, when {name}`Nat.recOn` is used in the context of
-a proof, it is really the induction principle in disguise. The
-{tactic}`rw` and {tactic}`simp` tactics tend to be very effective in proofs
-like these. In this case, each can be used to reduce the proof to:
+다시 한번, {name}`Nat.recOn`을 증명에서 쓰면 실제로는 귀납 원리를 적용하는 것임에 주목하자. {tactic}`rw`와 {tactic}`simp`는 이런 증명에서 특히 효과적이다. 이 예에서는 어느 쪽을 쓰든 증명을 다음과 같이 줄일 수 있다.
 
 
 ```lean
@@ -1063,11 +857,7 @@ end Hidden
 variable (m n k : Nat)
 ```
 
-As another example, let us prove the associativity of addition,
-{lean}`∀ m n k, m + n + k = m + (n + k)`.
-(The notation {leanRef}`+`, as we have defined it, associates to the left, so {leanRef}`m + n + k` is really {lean}`(m + n) + k`.)
-The hardest part is figuring out which variable to do the induction on. Since addition is defined by recursion on the second argument,
-{leanRef (in := "n k,")}`k` is a good guess, and once we make that choice the proof almost writes itself:
+다른 예로 덧셈의 결합성 {lean}`∀ m n k, m + n + k = m + (n + k)`을 증명해 보자. (우리가 정의한 표기 {leanRef}`+`는 왼쪽부터 묶이므로 {leanRef}`m + n + k`는 실제로 {lean}`(m + n) + k`다.) 가장 어려운 부분은 어느 변수에 대해 귀납법을 적용할지 판단하는 일이다. 덧셈은 두 번째 인수에 대한 재귀로 정의했으므로 {leanRef (in := "n k,")}`k`가 적절한 후보다. 일단 이 선택을 하면 나머지 증명은 쉽게 작성할 수 있다.
 :::
 
 ```lean
@@ -1088,7 +878,7 @@ theorem add_assoc (m n k : Nat) : m + n + k = m + (n + k) :=
 end Hidden
 ```
 
-Once again, you can reduce the proof to:
+이번에도 증명을 다음과 같이 줄일 수 있다.
 
 ```lean
 open Nat
@@ -1098,7 +888,7 @@ theorem add_assoc (m n k : Nat) : m + n + k = m + (n + k) :=
     (fun k ih => by simp [add_succ (m + n) k, ih]; rfl)
 ```
 
-Suppose we try to prove the commutativity of addition. Choosing induction on the second argument, we might begin as follows:
+덧셈의 교환법칙을 증명해 보자. 두 번째 인수에 대해 귀납법을 적용하면 다음과 같이 시작할 수 있다.
 
 ```lean
 open Nat
@@ -1113,8 +903,7 @@ theorem add_comm (m n : Nat) : m + n = n + m :=
       _ = succ n + m   := sorry)
 ```
 
-At this point, we see that we need another supporting fact, namely, that {leanRef}`succ (n + m)`{lit}`  =  `{leanRef}`succ n + m`.
-You can prove this by induction on {leanRef}`m`:
+여기서는 보조 사실이 하나 더 필요하다. 바로 {leanRef}`succ (n + m)`{lit}`  =  `{leanRef}`succ n + m`이다. 이를 {leanRef}`m`에 대한 귀납법으로 증명할 수 있다.
 
 ```lean
 open Nat
@@ -1130,7 +919,7 @@ theorem succ_add (n m : Nat) : succ n + m = succ (n + m) :=
        _ = succ (n + succ m)   := rfl)
 ```
 
-You can then replace the {leanRef}`sorry` in the previous proof with {leanRef}`succ_add`. Yet again, the proofs can be compressed:
+이제 앞 증명에서 {leanRef}`sorry`를 {leanRef}`succ_add`로 바꿀 수 있다. 이번에도 증명을 더 짧게 쓸 수 있다.
 
 ```lean
 namespace Hidden
@@ -1173,15 +962,13 @@ theorem add_comm (m n : Nat) : m + n = n + m :=
 end Hidden
 ```
 
-# Other Recursive Data Types
+# 그 밖의 재귀적 데이터 타입
 %%%
 tag := "other-recursive-data-types"
 %%%
 
 :::leanFirst
-Let us consider some more examples of inductively defined types. For
-any type, {leanRef}`α`, the type {leanRef}`List α` of lists of elements of {leanRef}`α` is
-defined in the library.
+귀납적으로 정의한 타입의 예를 더 살펴보자. 임의의 타입 {leanRef}`α`에 대해 {leanRef}`α`의 원소를 담은 리스트 타입 {leanRef}`List α`가 라이브러리에 정의되어 있다.
 
 ```lean
 namespace Hidden
@@ -1209,13 +996,10 @@ end List
 end Hidden
 ```
 
-A list of elements of type {leanRef}`α` is either the empty list, {leanRef}`nil`, or
-an element {leanRef}`h : α` followed by a list {leanRef}`t : List α`.
-The first element, {leanRef}`h`, is commonly known as the “head” of the list,
-and the remainder, {leanRef}`t`, is known as the “tail.”
+타입 {leanRef}`α`의 원소를 담은 리스트는 *빈 리스트*(empty list) {leanRef}`nil`이거나, 원소 {leanRef}`h : α` 뒤에 리스트 {leanRef}`t : List α`가 이어진 것이다. 첫 원소 {leanRef}`h`는 보통 리스트의 ‘머리’라고 하고, 나머지 {leanRef}`t`는 ‘꼬리’라고 한다.
 :::
 
-As an exercise, prove the following:
+연습 삼아 다음을 증명하라.
 
 ```lean
 namespace Hidden
@@ -1253,11 +1037,10 @@ def append : {α : Type u} → List α → List α → List α := List.append
 variable (as bs : List α)
 ```
 
-Try also defining the function {lean}`length : {α : Type u} → List α → Nat` that returns the length of a list,
-and prove that it behaves as expected (for example, {lean}`length (append as bs) = length as + length bs`).
+리스트의 길이를 반환하는 함수 {lean}`length : {α : Type u} → List α → Nat`도 정의하고 예상대로 동작함을 증명하라. 예를 들어 {lean}`length (append as bs) = length as + length bs`를 보일 수 있다.
 :::
 
-For another example, we can define the type of binary trees:
+또 다른 예로 이진 트리의 타입을 정의할 수 있다.
 
 ```lean
 inductive BinaryTree where
@@ -1265,7 +1048,7 @@ inductive BinaryTree where
   | node : BinaryTree → BinaryTree → BinaryTree
 ```
 
-In fact, we can even define the type of countably branching trees:
+가산 개의 가지를 갖는 트리의 타입까지 정의할 수 있다.
 
 ```lean
 inductive CBTree where
@@ -1287,25 +1070,19 @@ def omega : CBTree :=
 end CBTree
 ```
 
-# Tactics for Inductive Types
+# 귀납적 타입을 위한 택틱
 %%%
 tag := "tactics-for-inductive-types"
 %%%
 
-Given the fundamental importance of inductive types in Lean, it should
-not be surprising that there are a number of tactics designed to work
-with them effectively. We describe some of them here.
+귀납적 타입은 Lean에서 기초적인 역할을 하므로, 이런 타입을 효과적으로 다루는 택틱이 여럿 있다. 여기서는 그중 몇 가지를 살펴본다.
 
 :::setup
 ```
 variable {x : InductiveType}
 ```
 
-The {tactic}`cases` tactic works on elements of an inductively defined type,
-and does what the name suggests: it decomposes the element according
-to each of the possible constructors. In its most basic form, it is
-applied to an element {lean}`x` in the local context. It then reduces the
-goal to cases in which {lean}`x` is replaced by each of the constructions.
+{tactic}`cases`는 귀납적으로 정의한 타입의 원소에 작용한다. 이름 그대로 가능한 생성자에 따라 원소를 분해한다. 가장 기본적인 형태로는 지역 문맥에 있는 원소 {lean}`x`에 적용한다. 그러면 {lean}`x`를 각 생성자가 만든 값으로 대체한 경우들로 목표를 나눈다.
 :::
 
 ```lean
@@ -1320,7 +1097,7 @@ example (p : Nat → Prop)
 --^ PROOF_STATE: B
 ```
 
-In the first branch, the proof state is:
+첫 번째 분기의 증명 상태는 다음과 같다.
 ```proofState A
 case zero
 p : Nat → Prop
@@ -1328,7 +1105,7 @@ hz : p 0
 hs : ∀ (n : Nat), p n.succ
 ⊢ p 0
 ```
-In the second branch, it is:
+두 번째 분기의 증명 상태는 다음과 같다.
 ```proofState B
 case succ
 p : Nat → Prop
@@ -1339,15 +1116,7 @@ n✝ : Nat
 ```
 
 :::leanFirst
-There are extra bells and whistles. For one thing, {leanRef}`cases` allows
-you to choose the names for each alternative using a
-{leanRef}`with` clause. In the next example, for example, we choose the name
-{leanRef}`m` for the argument to {leanRef}`succ`, so that the second case refers to
-{leanRef}`succ m`. More importantly, the cases tactic will detect any items
-in the local context that depend on the target variable. It reverts
-these elements, does the split, and reintroduces them. In the example
-below, notice that the hypothesis {leanRef}`h : n ≠ 0` becomes {leanRef}`h : 0 ≠ 0`
-in the first branch, and {leanRef}`h : m + 1 ≠ 0` in the second.
+더 편리한 기능도 있다. {leanRef}`cases`에서 {leanRef}`with` 절로 각 경우에 쓸 이름을 정할 수 있다. 아래 예에서는 {leanRef}`succ`의 인수에 {leanRef}`m`이라는 이름을 주어 두 번째 경우가 {leanRef}`succ m`을 가리키게 한다. 나아가 cases는 지역 문맥에서 대상 변수에 의존하는 요소를 찾아낸다. 이 요소들을 목표로 되돌리고 경우를 나눈 뒤 다시 문맥에 도입한다. 아래 예에서 가정 {leanRef}`h : n ≠ 0`은 첫 번째 분기에서 {leanRef}`h : 0 ≠ 0`으로, 두 번째 분기에서 {leanRef}`h : m + 1 ≠ 0`으로 바뀐다.
 
 ```lean (showProofStates := "C D")
 open Nat
@@ -1363,7 +1132,7 @@ example (n : Nat) (h : n ≠ 0) : succ (pred n) = n := by
 ```
 :::
 
-Notice that {leanRef}`cases` can be used to produce data as well as prove propositions.
+{leanRef}`cases`는 명제를 증명할 때뿐 아니라 데이터를 만들 때도 쓸 수 있다.
 
 ```lean
 def f (n : Nat) : Nat := by
@@ -1373,7 +1142,7 @@ example : f 0 = 3 := rfl
 example : f 5 = 7 := rfl
 ```
 
-Once again, cases will revert, split, and then reintroduce dependencies in the context.
+여기서도 cases는 문맥의 의존 요소를 목표로 되돌리고, 경우를 나눈 뒤 다시 도입한다.
 
 ```lean
 def Tuple (α : Type) (n : Nat) :=
@@ -1389,7 +1158,7 @@ example : f myTuple = 7 :=
   rfl
 ```
 
-Here is an example of multiple constructors with arguments.
+다음은 인수를 받는 생성자가 여러 개인 예다.
 
 ```lean
 inductive Foo where
@@ -1402,8 +1171,7 @@ def silly (x : Foo) : Nat := by
   | bar2 c d e => exact e
 ```
 
-The alternatives for each constructor don't need to be solved
-in the order the constructors were declared.
+각 생성자의 경우는 생성자를 선언한 순서대로 해결할 필요가 없다.
 
 ```lean
 inductive Foo where
@@ -1417,9 +1185,7 @@ def silly (x : Foo) : Nat := by
 ```
 
 :::leanFirst
-The syntax of the {leanRef}`with` is convenient for writing structured proofs.
-Lean also provides a complementary {leanRef}`case` tactic, which allows you to focus on goal
-assign variable names.
+{leanRef}`with` 구문은 구조적인 증명을 작성하는 데 편리하다. Lean은 한 목표에 집중하고 변수 이름을 지정할 수 있는 보완 수단인 {leanRef}`case` 택틱도 제공한다.
 
 ```lean
 inductive Foo where
@@ -1433,7 +1199,7 @@ def silly (x : Foo) : Nat := by
 ```
 :::
 
-The {leanRef}`case` tactic is clever, in that it will match the constructor to the appropriate goal. For example, we can fill the goals above in the opposite order:
+{leanRef}`case` 택틱은 생성자에 알맞은 목표를 찾는다. 예를 들어 위의 목표를 반대 순서로 해결할 수 있다.
 
 ```lean
 inductive Foo where
@@ -1446,10 +1212,7 @@ def silly (x : Foo) : Nat := by
   case bar1 a b => exact b
 ```
 
-You can also use {leanRef}`cases` with an arbitrary expression. Assuming that
-expression occurs in the goal, the cases tactic will generalize over
-the expression, introduce the resulting universally quantified
-variable, and case on that.
+{leanRef}`cases`는 임의의 식에도 적용할 수 있다. 그 식이 목표에 있다면 cases는 해당 식에 대해 목표를 일반화한다. 그 결과 전칭 양화된 변수를 도입하고 그 변수에 대해 경우를 나눈다.
 
 ```lean
 open Nat
@@ -1461,9 +1224,7 @@ example (p : Nat → Prop) (hz : p 0) (hs : ∀ n, p (succ n)) (m k : Nat)
   apply hs   -- goal is a : Nat ⊢ p (succ a)
 ```
 
-Think of this as saying “split on cases as to whether {leanRef}`m + 3 * k` is
-zero or the successor of some number.” The result is functionally
-equivalent to the following:
+이는 ‘{leanRef}`m + 3 * k`가 0인지 어떤 수의 후속자인지에 따라 경우를 나누라’는 뜻으로 생각할 수 있다. 다음과 같은 효과를 낸다.
 
 ```lean (showProofStates := "Z S")
 open Nat
@@ -1478,16 +1239,9 @@ example (p : Nat → Prop) (hz : p 0) (hs : ∀ n, p (succ n)) (m k : Nat)
   apply hs
 ```
 
-Notice that the expression {leanRef}`m + 3 * k` is erased by {leanRef}`generalize`; all
-that matters is whether it is of the form {leanRef}`0` or {leanRef}`n✝ + 1`. This
-form of {leanRef}`cases` will _not_ revert any hypotheses that also mention
-the expression in the equation (in this case, {leanRef}`m + 3 * k`). If such a
-term appears in a hypothesis and you want to generalize over that as
-well, you need to {tactic}`revert` it explicitly.
+{leanRef}`generalize`는 식 {leanRef}`m + 3 * k`를 없앤다. 중요한 것은 식이 {leanRef}`0` 형태인지 {leanRef}`n✝ + 1` 형태인지뿐이다. 이 형태의 {leanRef}`cases`는 등식의 식, 이 경우에는 {leanRef}`m + 3 * k`를 언급하는 가정은 목표로 되돌리지 _않는다_. 그런 항이 가정에도 있고 그 가정까지 일반화하려면 {tactic}`revert`로 직접 되돌려야 한다.
 
-If the expression you case on does not appear in the goal, the
-{tactic}`cases` tactic uses {tactic}`have` to put the type of the expression into
-the context. Here is an example:
+경우를 나눌 식이 목표에 나타나지 않으면 {tactic}`cases` 택틱은 {tactic}`have`를 써서 식의 타입을 문맥에 넣는다. 다음 예를 보자.
 
 ```lean
 example (p : Prop) (m n : Nat)
@@ -1499,11 +1253,7 @@ example (p : Prop) (m n : Nat)
   --           ^ PROOF_STATE: two
 ```
 
-The theorem {leanRef}`Nat.lt_or_ge m n` says {leanRef}`m < n`{lit}`  ∨  `{leanRef}`m ≥ n`, and it is
-natural to think of the proof above as splitting on these two
-cases. In the first branch, we have the hypothesis {leanRef}`hlt : m < n`, and
-in the second we have the hypothesis {leanRef}`hge : m ≥ n`. The proof above
-is functionally equivalent to the following:
+정리 {leanRef}`Nat.lt_or_ge m n`은 {leanRef}`m < n`{lit}`  ∨  `{leanRef}`m ≥ n`을 말한다. 위의 증명은 이 두 경우를 나누는 것으로 보는 것이 자연스럽다. 첫 분기에는 가정 {leanRef}`hlt : m < n`이, 두 번째 분기에는 가정 {leanRef}`hge : m ≥ n`이 있다. 위 증명은 다음과 같은 방식으로 동작한다.
 
 ```lean
 example (p : Prop) (m n : Nat)
@@ -1514,12 +1264,10 @@ example (p : Prop) (m n : Nat)
   case inr hge => exact h₂ hge
 ```
 
-After the first two lines, we have {leanRef}`h : m < n ∨ m ≥ n` as a
-hypothesis, and we simply do cases on that.
+처음 두 줄을 지나면 가정 {leanRef}`h : m < n ∨ m ≥ n`이 생긴다. 이 가정에 대해 경우를 나누면 된다.
 
 :::leanFirst
-Here is another example, where we use the decidability of equality on
-the natural numbers to split on the cases {leanRef}`m = n` and {leanRef}`m ≠ n`.
+또 다른 예로 자연수 등식의 판정 가능성을 이용해 {leanRef}`m = n`과 {leanRef}`m ≠ n`의 두 경우로 나누어 보자.
 
 ```lean
 #check Nat.sub_self
@@ -1531,17 +1279,10 @@ example (m n : Nat) : m - n = 0 ∨ m ≠ n := by
 ```
 :::
 
-Remember that if you {kw}`open `{lit}`Classical`, you can use the law of the
-excluded middle for any proposition at all. But using type class
-inference (see {ref "type-classes"}[Type Classes]), Lean can actually
-find the relevant decision procedure, which means that you can use the
-case split in a computable function.
+{kw}`open `{lit}`Classical`을 쓰면 모든 명제에 대해 배중률을 사용한다는 점을 떠올려 보자. 그러나 Lean은 타입 클래스 추론({ref "type-classes"}[타입 클래스] 참고)으로 적절한 결정 절차를 찾을 수 있다. 따라서 계산 가능한 함수에서도 이 경우 분할을 쓸 수 있다.
 
 :::leanFirst
-Just as the {leanRef}`cases` tactic can be used to carry out proof by cases,
-the {leanRef}`induction` tactic can be used to carry out proofs by
-induction. The syntax is similar to that of {leanRef}`cases`, except that the
-argument can only be a term in the local context. Here is an example:
+{leanRef}`cases` 택틱으로 경우를 나누어 증명하듯 {leanRef}`induction` 택틱으로 귀납법을 써서 증명할 수 있다. 구문은 {leanRef}`cases`와 비슷하지만, 인수로는 지역 문맥에 있는 항만 줄 수 있다. 다음 예를 보자.
 
 ```lean
 namespace Hidden
@@ -1556,7 +1297,7 @@ end Hidden
 :::
 
 :::leanFirst
-As with {leanRef}`cases`, we can use the {leanRef}`case` tactic instead of {leanRef}`with`.
+{leanRef}`cases`와 마찬가지로 {leanRef}`with` 대신 {leanRef}`case` 택틱을 쓸 수 있다.
 
 ```lean
 namespace Hidden
@@ -1570,7 +1311,7 @@ end Hidden
 ```
 :::
 
-Here are some additional examples:
+예를 더 살펴보자.
 :::TODO
 FIXME
 :::
@@ -1621,8 +1362,7 @@ theorem add_assoc (m n k : Nat) : m + n + k = m + (n + k) := by
 end Hidden
 ```
 
-The {leanRef}`induction` tactic also supports user-defined induction principles with
-multiple targets (aka major premises). This example uses {name}`Nat.mod.inductionOn`, which has the following signature:
+{leanRef}`induction` 택틱은 대상(대전제)이 여러 개인 사용자 정의 귀납 원리도 지원한다. 다음 예에서는 시그니처가 아래와 같은 {name}`Nat.mod.inductionOn`을 쓴다.
 ```signature
 Nat.mod.inductionOn
   {motive : Nat → Nat → Sort u}
@@ -1649,7 +1389,7 @@ example (x : Nat) {y : Nat} (h : y > 0) : x % y < y := by
       assumption
 ```
 
-You can use the {kw}`match` notation in tactics too:
+택틱 안에서도 {kw}`match` 표기법을 사용할 수 있다.
 
 ```lean
 example : p ∨ q → q ∨ p := by
@@ -1660,7 +1400,7 @@ example : p ∨ q → q ∨ p := by
 ```
 
 :::leanFirst
-As a convenience, pattern-matching has been integrated into tactics such as {leanRef}`intro` and {leanRef}`funext`.
+편의를 위해 {leanRef}`intro`나 {leanRef}`funext` 같은 택틱에도 패턴 매칭을 통합해 두었다.
 
 ```lean
 example : s ∧ q ∧ r → p ∧ r → q ∧ p := by
@@ -1678,12 +1418,7 @@ example :
 :::
 
 :::leanFirst
-We close this section with one last tactic that is designed to
-facilitate working with inductive types, namely, the {leanRef}`injection`
-tactic. By design, the elements of an inductive type are freely
-generated, which is to say, the constructors are injective and have
-disjoint ranges. The {leanRef}`injection` tactic is designed to make use of
-this fact:
+마지막으로 귀납적 타입을 다루는 또 다른 택틱인 {leanRef}`injection`을 살펴보자. 귀납적 타입의 원소는 자유롭게 생성되도록 설계되어 있다. 즉, 생성자는 단사 함수이며 서로 다른 생성자의 치역은 겹치지 않는다. {leanRef}`injection` 택틱은 이 사실을 활용한다.
 
 ```lean
 open Nat
@@ -1696,11 +1431,9 @@ example (m n k : Nat) (h : succ (succ m) = succ (succ n))
 ```
 :::
 
-The first instance of the tactic adds {leanRef}`h' : m + 1 = n + 1` to the
-context, and the second adds {leanRef}`h'' : m = n`.
+첫 번째 택틱 실행은 문맥에 {leanRef}`h' : m + 1 = n + 1`을 추가하고 두 번째는 {leanRef}`h'' : m = n`을 추가한다.
 
-The {leanRef}`injection` tactic also detects contradictions that arise when different constructors
-are set equal to one another, and uses them to close the goal.
+{leanRef}`injection` 택틱은 서로 다른 생성자가 만든 값이 같다고 가정했을 때 생기는 모순도 발견해 목표를 닫는다.
 
 ```lean
 open Nat
@@ -1715,21 +1448,16 @@ example (h : 7 = 4) : False := by
   contradiction
 ```
 
-As the second example shows, the {leanRef}`contradiction` tactic also detects contradictions of this form.
+두 번째 예에서 보듯 {leanRef}`contradiction` 택틱도 이런 형태의 모순을 발견한다.
 
-# Inductive Families
+# 귀납적 타입족
 %%%
 tag := "inductive-families"
 %%%
 
-We are almost done describing the full range of inductive definitions
-accepted by Lean. So far, you have seen that Lean allows you to
-introduce inductive types with any number of recursive
-constructors. In fact, a single inductive definition can introduce an
-indexed _family_ of inductive types, in a manner we now describe.
+Lean이 받아들이는 귀납적 정의의 범위를 거의 다 살펴보았다. 지금까지 Lean에서는 재귀적 생성자의 개수에 제한 없이 귀납적 타입을 도입할 수 있음을 보았다. 사실 귀납적 정의 하나로 인덱스가 붙은 귀납적 타입 _족_을 도입할 수도 있다. 그 방법을 알아보자.
 
-An inductive family is an indexed family of types defined by a
-simultaneous induction of the following form:
+귀납적 타입족은 다음과 같은 형태의 동시 귀납으로 정의하는 인덱스가 붙은 타입들의 모임이다.
 
 ```
 inductive foo : ... → Sort u where
@@ -1744,13 +1472,7 @@ universe u
 ```
 
 :::leanFirst
-In contrast to an ordinary inductive definition, which constructs an
-element of some {leanRef}`Sort u`, the more general version constructs a
-function {lit}`... → `{lean}`Sort u`, where “{lit}`...`” denotes a sequence of
-argument types, also known as _indices_. Each constructor then
-constructs an element of some member of the family. One example is the
-definition of {leanRef}`Vect α n`, the type of vectors of elements of {leanRef}`α`
-of length {leanRef}`n`:
+일반적인 귀납적 정의가 어떤 {leanRef}`Sort u`의 원소를 구성하는 데 비해 이 일반화된 형태는 함수 {lit}`... → `{lean}`Sort u`를 구성한다. 여기서 ‘{lit}`...`’은 인수 타입의 나열이며, 이 인수들을 *인덱스*(index)라고도 한다. 생성자마다 타입족에 속하는 타입 가운데 하나의 원소를 구성한다. 한 가지 예가 {leanRef}`α`의 원소를 담는 길이 {leanRef}`n`의 벡터 타입 {leanRef}`Vect α n`이다.
 
 ```lean
 inductive Vect (α : Type u) : Nat → Type u where
@@ -1760,11 +1482,9 @@ inductive Vect (α : Type u) : Nat → Type u where
 :::
 ::::
 
-Notice that the {leanRef}`cons` constructor takes an element of
-{leanRef}`Vect α n` and returns an element of {leanRef}`Vect α (n + 1)`, thereby using an
-element of one member of the family to build an element of another.
+생성자 {leanRef}`cons`는 {leanRef}`Vect α n`의 원소를 받아 {leanRef}`Vect α (n + 1)`의 원소를 반환한다. 이렇게 타입족의 한 타입에 속하는 원소로 다른 타입의 원소를 만든다.
 
-A more exotic example is given by the definition of the equality type in Lean:
+좀 더 특별한 예는 Lean의 등식 타입 정의다.
 
 ```lean
 namespace Hidden
@@ -1780,14 +1500,7 @@ end Hidden
 variable (α : Sort u) (a : α) (x : α)
 ```
 
-For each fixed {leanRef}`α : Sort u` and {leanRef}`a : α`, this definition
-constructs a family of types {lean}`Eq a x`, indexed by {lean}`x : α`.
-Notably, however, there is only one constructor, {leanRef}`refl`, which
-is an element of {leanRef}`Eq a a`.
-Intuitively, the only way to construct a proof of {lean}`Eq a x`
-is to use reflexivity, in the case where {lean}`x` is {lean}`a`.
-Note that {lean}`Eq a a` is the only inhabited type in the family of types
-{lean}`Eq a x`. The elimination principle generated by Lean is as follows:
+이 정의는 고정된 {leanRef}`α : Sort u`와 {leanRef}`a : α`마다 {lean}`x : α`를 인덱스로 하는 타입족 {lean}`Eq a x`를 만든다. 그런데 생성자는 {leanRef}`Eq a a`의 원소인 {leanRef}`refl` 하나뿐이다. 직관적으로 {lean}`Eq a x`의 증명을 만드는 유일한 방법은 {lean}`x`가 {lean}`a`일 때 반사성을 적용하는 것이다. 타입족 {lean}`Eq a x`에서 원소가 있는 유일한 타입은 {lean}`Eq a a`다. Lean이 생성한 제거 원리는 다음과 같다.
 :::
 
 ```lean
@@ -1801,11 +1514,9 @@ universe u v
                   {b : α} → (h : a = b) → motive b h)
 ```
 
-It is a remarkable fact that all the basic axioms for equality follow
-from the constructor, {leanRef}`refl`, and the eliminator, {leanRef}`Eq.rec`. The
-definition of equality is atypical, however; see the discussion in {ref "axiomatic-details"}[Axiomatic Details].
+생성자 {leanRef}`refl`과 제거자 {leanRef}`Eq.rec`만으로 등식의 기본 공리가 모두 따라온다는 것은 주목할 만하다. 다만 등식의 정의는 일반적인 귀납적 정의와는 조금 다르다. {ref "axiomatic-details"}[공리적 세부 사항]에서 살펴본다.
 
-The recursor {leanRef}`Eq.rec` is also used to define substitution:
+재귀자 {leanRef}`Eq.rec`는 대입을 정의하는 데도 쓰인다.
 
 ```lean
 namespace Hidden
@@ -1817,7 +1528,7 @@ theorem subst {α : Type u} {a b : α} {p : α → Prop}
 end Hidden
 ```
 
-You can also define {leanRef}`subst` using {kw}`match`.
+{kw}`match`를 사용해 {leanRef}`subst`를 정의할 수도 있다.
 
 ```lean
 namespace Hidden
@@ -1830,8 +1541,7 @@ theorem subst {α : Type u} {a b : α} {p : α → Prop}
 end Hidden
 ```
 
-Actually, Lean compiles the {kw}`match` expressions using a definition based on generated helpers
-such as {name}`Eq.casesOn` and {name}`Eq.ndrec`, which are themselves defined using {leanRef}`Eq.rec`.
+실제로 Lean은 {name}`Eq.casesOn`과 {name}`Eq.ndrec` 같은 자동 생성 보조 선언에 기반한 정의를 사용해 {kw}`match` 식을 컴파일한다. 이 보조 선언도 {leanRef}`Eq.rec`로 정의한다.
 
 ```lean
 theorem subst {α : Type u} {a b : α} {p : α → Prop}
@@ -1849,12 +1559,10 @@ set_option pp.all true
 #print Eq.ndrec
 ```
 
-Using the recursor or {kw}`match` with {leanRef}`h₁ : a = b`, we may assume {leanRef}`a` and {leanRef}`b` are the same,
-in which case, {leanRef}`p b` and {leanRef}`p a` are the same.
+{leanRef}`h₁ : a = b`에 재귀자나 {kw}`match`를 쓰면 {leanRef}`a`와 {leanRef}`b`가 같다고 놓을 수 있다. 그 경우 {leanRef}`p a`와 {leanRef}`p b`도 같다.
 
 :::leanFirst
-It is not hard to prove that {leanRef}`Eq` is symmetric and transitive.
-In the following example, we prove {leanRef}`symm` and leave as exercises the theorems {leanRef}`trans` and {leanRef}`congr` (congruence).
+{leanRef}`Eq`가 대칭적이고 추이적임을 증명하기는 어렵지 않다. 다음 예에서는 {leanRef}`symm`을 증명하고, 정리 {leanRef}`trans`와 {leanRef}`congr`(*합동성*(congruence))의 증명은 연습문제로 남긴다.
 
 ```lean
 namespace Hidden
@@ -1875,105 +1583,45 @@ end Hidden
 ```
 :::
 
-In the type theory literature, there are further generalizations of
-inductive definitions, for example, the principles of
-_induction-recursion_ and _induction-induction_. These are not
-supported by Lean.
+타입 이론 문헌에는 귀납적 정의를 일반화한 방식이 더 있다. 예를 들어 _귀납-재귀_(induction-recursion)와 _귀납-귀납_(induction-induction) 원리가 있다. Lean은 이들을 지원하지 않는다.
 
-# Axiomatic Details
+# 공리적 세부 사항
 %%%
 tag := "axiomatic-details"
 %%%
 
-We have described inductive types and their syntax through
-examples. This section provides additional information for those
-interested in the axiomatic foundations.
+지금까지 예를 들어 귀납적 타입과 그 구문을 설명했다. 이 절에서는 공리적 토대에 관심 있는 독자를 위해 세부 내용을 더 설명한다.
 
-We have seen that the constructor to an inductive type takes
-_parameters_—intuitively, the arguments that remain fixed
-throughout the inductive construction—and _indices_, the arguments
-parameterizing the family of types that is simultaneously under
-construction. Each constructor should have a type, where the
-argument types are built up from previously defined types, the
-parameter and index types, and the inductive family currently being
-defined. The requirement is that if the latter is present at all, it
-occurs only _strictly positively_. This means simply that any argument
-to the constructor in which it occurs is a dependent arrow type in which the
-inductive type under definition occurs only as the resulting type,
-where the indices are given in terms of constants and previous
-arguments.
+귀납적 타입의 생성자는 _매개변수_와 _인덱스_를 받는다. 직관적으로 매개변수는 귀납적 구성 내내 고정되는 인수이고, 인덱스는 동시에 구성하는 타입족의 각 타입을 지정하는 인수다. 생성자 각각에는 타입이 있어야 하며, 인수의 타입은 이전에 정의한 타입, 매개변수와 인덱스의 타입, 지금 정의하는 귀납적 타입족으로 구성한다. 지금 정의하는 타입족이 나타난다면 반드시 *엄격히 양인*(strictly positive) 방식으로만 나타나야 한다. 즉, 그 타입족이 나타나는 생성자 인수는 의존 화살표 타입이고, 정의 중인 타입은 그 화살표의 결과 타입에만 나타난다. 이때 인덱스는 상수와 앞선 인수로 지정한다.
 
-Since an inductive type lives in {leanRef}`Sort u` for some {leanRef}`u`, it is
-reasonable to ask _which_ universe levels {leanRef}`u` can be instantiated
-to. Each constructor {lit}`c` in the definition of a family {lit}`C` of
-inductive types is of the form
+귀납적 타입은 어떤 {leanRef}`u`에 대한 {leanRef}`Sort u`에 속한다. 그러면 {leanRef}`u`에 어떤 유니버스 수준을 넣을 수 있을까? 귀납적 타입족 {lit}`C`의 정의에 들어 있는 각 생성자 {lit}`c`는 다음 형태다.
 
 ```
   c : (a : α) → (b : β[a]) → C a p[a,b]
 ```
 
-where {lit}`a` is a sequence of data type parameters, {lit}`b` is the
-sequence of arguments to the constructors, and {lit}`p[a, b]` are the
-indices, which determine which element of the inductive family the
-construction inhabits. (Note that this description is somewhat
-misleading, in that the arguments to the constructor can appear in any
-order as long as the dependencies make sense.) The constraints on the
-universe level of {lit}`C` fall into two cases, depending on whether or
-not the inductive type is specified to land in {lean}`Prop` (that is,
-{lean}`Sort 0`).
+여기서 {lit}`a`는 데이터 타입 매개변수의 나열, {lit}`b`는 생성자 인수의 나열, {lit}`p[a, b]`는 결과가 귀납적 타입족의 어느 타입에 속하는지 정하는 인덱스다. (이 설명은 다소 오해를 부를 수 있다. 의존 관계가 맞는다면 생성자의 인수는 어떤 순서로든 나타날 수 있기 때문이다.) 귀납적 타입이 {lean}`Prop`, 즉 {lean}`Sort 0`에 속하도록 지정했는지에 따라 {lit}`C`의 유니버스 수준에 두 가지 제약이 적용된다.
 
-Let us first consider the case where the inductive type is _not_
-specified to land in {lean}`Prop`. Then the universe level {leanRef}`u` is
-constrained to satisfy the following:
+먼저 귀납적 타입이 {lean}`Prop`에 속하도록 지정하지 _않은_ 경우를 살펴보자. 이때 유니버스 수준 {leanRef}`u`는 다음 제약을 만족해야 한다.
 
-> For each constructor {lit}`c` as above, and each {lit}`βk[a]` in the sequence {lit}`β[a]`, if {lit}`βk[a] : Sort v`, we have {leanRef}`u` ≥ {leanRef}`v`.
+> 위와 같은 각 생성자 {lit}`c`와 나열 {lit}`β[a]`의 각 {lit}`βk[a]`에 대해, {lit}`βk[a] : Sort v`이면 {leanRef}`u` ≥ {leanRef}`v`이다.
 
-In other words, the universe level {leanRef}`u` is required to be at least as
-large as the universe level of each type that represents an argument
-to a constructor.
+다시 말해 유니버스 수준 {leanRef}`u`는 생성자의 각 인수 타입의 유니버스 수준 이상이어야 한다.
 
-When the inductive type is specified to land in {lean}`Prop`, there are no
-constraints on the universe levels of the constructor arguments. But
-these universe levels do have a bearing on the elimination
-rule. Generally speaking, for an inductive type in {lean}`Prop`, the
-motive of the elimination rule is required to be in {lean}`Prop`.
+귀납적 타입이 {lean}`Prop`에 속하도록 지정하면 생성자 인수의 유니버스 수준에는 제약이 없다. 다만 이 수준은 제거 규칙에 영향을 준다. 일반적으로 귀납적 타입이 {lean}`Prop`에 속하면 제거 규칙의 동기도 {lean}`Prop`에 속해야 한다.
 
-There is an exception to this last rule: we are allowed to eliminate
-from an inductively defined {lean}`Prop` to an arbitrary {leanRef}`Sort` when
-there is only one constructor and each constructor argument is either
-in {lean}`Prop` or an index. The intuition is that in this case the
-elimination does not make use of any information that is not already
-given by the mere fact that the type of argument is inhabited. This
-special case is known as _singleton elimination_.
+마지막 규칙에는 예외가 있다. 생성자가 하나뿐이고 그 인수 각각이 {lean}`Prop`에 속하거나 인덱스일 때는, 귀납적으로 정의한 {lean}`Prop`에서 임의의 {leanRef}`Sort`로 제거할 수 있다. 직관적으로 이때의 제거에는 인수 타입에 원소가 있다는 사실 외에 다른 정보가 필요하지 않다. 이 특수한 경우를 *단일 원소 제거*(singleton elimination)라고 한다.
 
-We have already seen singleton elimination at play in applications of
-{name}`Eq.rec`, the eliminator for the inductively defined equality
-type. We can use an element {leanRef}`h : Eq a b` to cast an element
-{leanRef}`h₂ : p a` to {leanRef}`p b` even when {leanRef}`p a` and {leanRef}`p b` are arbitrary types,
-because the cast does not produce new data; it only reinterprets the
-data we already have. Singleton elimination is also used with
-heterogeneous equality and well-founded recursion, which will be
-discussed in a the chapter on {ref "well-founded-recursion-and-induction"}[induction and recursion].
+귀납적으로 정의한 등식 타입의 제거자 {name}`Eq.rec`를 적용하면서 이미 단일 원소 제거를 보았다. {leanRef}`p a`와 {leanRef}`p b`가 임의의 타입이어도, 원소 {leanRef}`h : Eq a b`를 통해 {leanRef}`h₂ : p a`를 {leanRef}`p b`로 변환할 수 있다. 이 변환은 새 데이터를 만들지 않고 기존 데이터를 다시 해석하기 때문이다. 이종 등식과 정초 재귀에도 단일 원소 제거를 사용한다. 이는 {ref "well-founded-recursion-and-induction"}[귀납법과 재귀] 장에서 다룬다.
 
-# Mutual and Nested Inductive Types
+# 상호 귀납적 타입과 중첩 귀납적 타입
 %%%
 tag := "mutual-and-nested-inductive-types"
 %%%
 
-We now consider two generalizations of inductive types that are often
-useful, which Lean supports by “compiling” them down to the more
-primitive kinds of inductive types described above. In other words,
-Lean parses the more general definitions, defines auxiliary inductive
-types based on them, and then uses the auxiliary types to define the
-ones we really want. Lean's equation compiler, described in the next
-chapter, is needed to make use of these types
-effectively. Nonetheless, it makes sense to describe the declarations
-here, because they are straightforward variations on ordinary
-inductive definitions.
+Lean이 귀납적 타입을 일반화한 두 가지 방식을 자주 쓴다. Lean은 이를 앞에서 설명한 더 기본적인 귀납적 타입으로 ‘컴파일’한다. 즉, 일반화된 정의를 구문 분석해 보조 귀납적 타입을 정의하고, 그 보조 타입으로 실제로 원하는 타입을 정의한다. 이 타입들을 효과적으로 쓰려면 다음 장에서 설명할 Lean의 방정식 컴파일러가 필요하다. 선언 자체는 일반적인 귀납적 정의에서 조금 달라진 형태이므로 여기서 설명한다.
 
-First, Lean supports _mutually defined_ inductive types. The idea is
-that we can define two (or more) inductive types at the same time,
-where each one refers to the other(s).
+먼저 Lean은 _상호 귀납적 타입_을 지원한다. 둘 이상의 귀납적 타입을 동시에 정의하면서 각각 다른 타입을 참조하는 방식이다.
 
 ```lean
 mutual
@@ -1986,14 +1634,10 @@ mutual
 end
 ```
 
-In this example, two types are defined simultaneously: a natural
-number {leanRef}`n` is {leanRef}`Even` if it is {lean}`0` or one more than an {leanRef}`Odd`
-number, and {leanRef}`Odd` if it is one more than an {leanRef}`Even` number.
-In the exercises below, you are asked to spell out the details.
+이 예에서는 두 타입을 동시에 정의한다. 자연수 {leanRef}`n`이 {lean}`0`이거나 {leanRef}`Odd` 수보다 하나 더 크면 {leanRef}`Even`이고, {leanRef}`Even` 수보다 하나 더 크면 {leanRef}`Odd`다. 아래 연습문제에서 세부 사항을 직접 적어 보라.
 
 :::leanFirst
-A mutual inductive definition can also be used to define the notation
-of a finite tree with nodes labelled by elements of {leanRef (in:="Tree (α")}`α`:
+상호 귀납적 정의로 마디에 {leanRef (in:="Tree (α")}`α`의 원소라는 라벨을 붙인 유한 트리도 정의할 수 있다.
 
 ```lean
 mutual
@@ -2007,21 +1651,12 @@ end
 ```
 :::
 
-With this definition, one can construct an element of {leanRef}`Tree α` by
-giving an element of {leanRef}`α` together with a list of subtrees, possibly
-empty. The list of subtrees is represented by the type {leanRef}`TreeList α`,
-which is defined to be either the empty list, {leanRef}`nil`, or the
-{leanRef}`cons` of a tree and an element of {leanRef}`TreeList α`.
+이 정의에서는 {leanRef}`α`의 원소와 서브트리 리스트를 주어 {leanRef}`Tree α`의 원소를 만든다. 이 리스트는 비어 있을 수도 있다. 서브트리 리스트는 타입 {leanRef}`TreeList α`로 표현한다. 이 타입은 빈 리스트 {leanRef}`nil`이거나 트리 하나와 {leanRef}`TreeList α`의 원소를 {leanRef}`cons`로 이은 것이다.
 
 :::leanFirst
-This definition is inconvenient to work with, however. It would be
-much nicer if the list of subtrees were given by the type
-{leanRef}`List (Tree α)`, especially since Lean's library contains a number of functions
-and theorems for working with lists. One can show that the type
-{leanRef}`TreeList α` is _isomorphic_ to {leanRef}`List (Tree α)`, but translating
-results back and forth along this isomorphism is tedious.
+이 정의는 다루기 불편하다. Lean 라이브러리에 리스트를 다루는 함수와 정리가 여러 개 있으므로, 서브트리 리스트를 타입 {leanRef}`List (Tree α)`로 표현하면 더 편리하다. 타입 {leanRef}`TreeList α`가 {leanRef}`List (Tree α)`와 _동형_임을 보일 수 있지만, 이 동형을 따라 결과를 양쪽으로 옮기는 일은 번거롭다.
 
-In fact, Lean allows us to define the inductive type we really want:
+실제로 Lean은 우리가 원하는 귀납적 타입을 바로 정의할 수 있게 해 준다.
 
 ```lean
 inductive Tree (α : Type u) where
@@ -2029,17 +1664,12 @@ inductive Tree (α : Type u) where
 ```
 :::
 
-This is known as a _nested_ inductive type. It falls outside the
-strict specification of an inductive type given in the last section
-because {leanRef}`Tree` does not occur strictly positively among the
-arguments to {leanRef}`mk`, but, rather, nested inside the {leanRef}`List` type
-constructor. Lean then automatically builds the
-isomorphism between {leanRef}`TreeList α` and {leanRef}`List (Tree α)` in its kernel,
-and defines the constructors for {leanRef}`Tree` in terms of the isomorphism.
+이를 *중첩 귀납적 타입*(nested inductive type)이라고 한다. {leanRef}`Tree`가 {leanRef}`mk`의 인수 중 엄격히 양인 위치에 나타나지 않고 타입 생성자 {leanRef}`List` 안에 중첩되므로, 앞 절에서 설명한 귀납적 타입의 엄격한 명세를 벗어난다. 이 경우 Lean은 커널에서 {leanRef}`TreeList α`와 {leanRef}`List (Tree α)` 사이의 동형을 자동으로 만들고 그 동형을 바탕으로 {leanRef}`Tree`의 생성자를 정의한다.
 
-# Exercises
+# 연습문제
 %%%
 tag := none
+xrefTag := some (.provided "Lean-4___-_________-______-______--Inductive-Types--Exercises")
 %%%
 
 ```setup
@@ -2065,19 +1695,11 @@ variable {s t : Term}
 
 ```
 
-1. Try defining other operations on the natural numbers, such as
-   multiplication, the predecessor function (with {lean}`pred 0 = 0`),
-   truncated subtraction (with {lean}`n - m = 0` when {lean}`m` is greater
-   than or equal to {lean}`n`), and exponentiation. Then try proving some
-   of their basic properties, building on the theorems we have already
-   proved.
+1. 곱셈, 선행자 함수({lean}`pred 0 = 0`), 절단 뺄셈({lean}`m`이 {lean}`n` 이상이면 {lean}`n - m = 0`), 거듭제곱 등 자연수의 다른 연산을 정의하라. 이어서 이미 증명한 정리를 바탕으로 이러한 연산의 기본 성질을 몇 가지 증명하라.
 
-   Since many of these are already defined in Lean's core library, you
-   should work within a namespace named {lit}`Hidden`, or something like
-   that, in order to avoid name clashes.
+   이 연산의 상당수는 이미 Lean의 핵심 라이브러리에 정의되어 있으므로, 이름이 충돌하지 않도록 {lit}`Hidden` 같은 이름 공간 안에서 작업하라.
 
-2. Define some operations on lists, like a {lean}`length` function or the
-   {lean}`reverse` function. Prove some properties, such as the following:
+2. {lean}`length`나 {lean}`reverse` 같은 리스트 연산을 정의하라. 다음과 같은 성질을 몇 가지 증명하라.
 
    a. {lean}`length (xs ++ ys) = length xs + length ys`
 
@@ -2085,16 +1707,13 @@ variable {s t : Term}
 
    c. {lean}`reverse (reverse xs) = xs`
 
-3. Define an inductive data type consisting of terms built up from the following constructors:
+3. 다음 생성자로 만든 항들로 이루어진 귀납적 데이터 타입을 정의하라.
 
-   - {lean}`const n`, a constant denoting the natural number {lean}`n`
-   - {lean}`var n`, a variable, numbered {lean}`n`
-   - {lean}`plus s t`, denoting the sum of {leanRef}`s` and {leanRef}`t`
-   - {lean}`times s t`, denoting the product of {leanRef}`s` and {leanRef}`t`
+   - {lean}`const n`은 자연수 {lean}`n`을 나타내는 상수
+   - {lean}`var n`은 번호가 {lean}`n`인 변수
+   - {lean}`plus s t`는 {leanRef}`s`와 {leanRef}`t`의 합
+   - {lean}`times s t`는 {leanRef}`s`와 {leanRef}`t`의 곱
 
-   Recursively define a function that evaluates any such term with respect to an assignment of values to the variables.
+   변수에 값을 할당했을 때 이런 항을 평가하는 함수를 재귀적으로 정의하라.
 
-4. Similarly, define the type of propositional formulas, as well as
-   functions on the type of such formulas: an evaluation function,
-   functions that measure the complexity of a formula, and a function
-   that substitutes another formula for a given variable.
+4. 마찬가지로 명제 논리식의 타입을 정의하라. 이 타입에 대한 평가 함수, 식의 복잡도를 재는 함수, 주어진 변수 자리에 다른 식을 대입하는 함수도 정의하라.

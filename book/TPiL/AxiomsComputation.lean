@@ -1,78 +1,35 @@
+-- 이 장의 제목과 본문을 한국어로 번역했다.
 import VersoManual
 import TPiL.Examples
 
 open Verso.Genre Manual
 open TPiL
 
-#doc (Manual) "Axioms and Computation" =>
+#doc (Manual) "공리와 계산" =>
 %%%
 tag := "axioms-and-computation"
+file := "Axioms-and-Computation"
 %%%
 
-We have seen that the version of the Calculus of Constructions that
-has been implemented in Lean includes dependent function types,
-inductive types, and a hierarchy of universes that starts with an
-{tech}[impredicative], {tech (key := "proof irrelevance")}[proof-irrelevant] {lean}`Prop` at the bottom. In this
-chapter, we consider ways of extending the CIC with additional axioms
-and rules. Extending a foundational system in such a way is often
-convenient; it can make it possible to prove more theorems, as well as
-make it easier to prove theorems that could have been proved
-otherwise. But there can be negative consequences of adding additional
-axioms, consequences which may go beyond concerns about their
-correctness. In particular, the use of axioms bears on the
-computational content of definitions and theorems, in ways we will
-explore here.
+Lean에 구현한 구성 계산법에는 의존 함수 타입과 귀납적 타입이 있으며, 유니버스 계층의 맨 아래에 {tech (key := "impredicative")}[비서술적]이고 {tech (key := "proof irrelevance")}[증명 무관한] {lean}`Prop`가 있다. 이 장에서는 귀납적 구성 계산법(CIC)에 공리와 규칙을 더하는 방법을 살펴본다. 기초 체계를 확장하면 증명할 수 있는 정리가 늘어나고 원래 증명할 수 있던 정리도 더 쉽게 증명할 수 있어 편리하다. 하지만 공리의 타당성 여부를 넘어 다른 부작용이 생길 수 있다. 특히 공리 사용이 정의와 정리의 *계산 내용*(computational content)에 어떤 영향을 주는지 이 장에서 살펴본다.
 
-Lean is designed to support both computational and classical
-reasoning. Users that are so inclined can stick to a “computationally
-pure” fragment, which guarantees that closed expressions in the system
-evaluate to canonical normal forms. In particular, any closed
-computationally pure expression of type {lean}`Nat`, for example, will
-reduce to a numeral.
+Lean은 계산적 추론과 고전적 추론을 모두 지원하도록 설계되었다. 원한다면 *계산적으로 순수한*(computationally pure) 부분만 쓸 수 있다. 이 부분에서는 닫힌 식이 표준적인 *정규형*(normal form)으로 평가됨을 보장한다. 예를 들어 타입이 {lean}`Nat`인 계산적으로 순수한 닫힌 식은 모두 수 리터럴로 축약된다.
 
-Lean's standard library defines an additional axiom, propositional
-extensionality, and a quotient construction which in turn implies the
-principle of function extensionality. These extensions are used, for
-example, to develop theories of sets and finite sets. We will see
-below that using these theorems can block evaluation in Lean's kernel,
-so that closed terms of type {lean}`Nat` no longer evaluate to numerals. But
-Lean erases types and propositional information when compiling
-definitions to executable code, and since
-these axioms only add new propositions, they are compatible with that
-computational interpretation. Even computationally inclined users may
-wish to use the classical law of the excluded middle to reason about
-computation. This also blocks evaluation in the kernel, but it is
-compatible with compiled code.
+Lean 표준 라이브러리는 추가 공리인 명제 외연성과 몫 구성을 정의하며, 몫 구성에서 함수 외연성 원리가 따라온다. 예를 들어 이러한 확장으로 집합이나 유한 집합의 이론을 전개한다. 아래에서 보겠지만 이런 정리를 사용하면 Lean 커널에서 평가가 막혀 타입이 {lean}`Nat`인 닫힌 항조차 수 리터럴로 평가되지 않을 수 있다. 하지만 Lean은 정의를 실행 가능한 코드로 컴파일할 때 타입과 명제 정보를 지운다. 이 공리들이 더하는 것은 새 명제뿐이므로 그런 계산적 해석과 양립할 수 있다. 계산을 중시하는 사용자도 계산에 대해 추론할 때 고전적인 배중률을 쓰고 싶을 수 있다. 배중률 역시 커널에서 평가를 막지만 컴파일한 코드와는 양립한다.
 
-The standard library also defines a choice principle that is entirely
-antithetical to a computational interpretation, since it magically
-produces “data” from a proposition asserting its existence. Its use is
-essential to some classical constructions, and users can import it
-when needed. But expressions that use this construction to produce
-data do not have computational content, and in Lean we are required to
-mark such definitions as {kw}`noncomputable` to flag that fact.
+표준 라이브러리는 계산적 해석과 양립하기 어려운 선택 원리도 정의한다. 어떤 데이터의 존재를 주장하는 명제에서 마치 마술처럼 ‘데이터’를 꺼내기 때문이다. 이 원리는 일부 고전적 구성에 꼭 필요하며 필요할 때 불러올 수 있다. 하지만 이를 사용해 데이터를 만드는 식에는 계산 내용이 없다. Lean에서는 그런 정의에 {kw}`noncomputable`을 표시해야 한다.
 
-Using a clever trick (known as Diaconescu's theorem), one can use
-propositional extensionality, function extensionality, and choice to
-derive the law of the excluded middle. As noted above, however, use of
-the law of the excluded middle is still compatible with
-compilation, as are other classical principles, as
-long as they are not used to manufacture data.
+Diaconescu의 정리로 알려진 방법을 쓰면 명제 외연성, 함수 외연성, 선택 원리에서 배중률을 이끌어 낼 수 있다. 다만 위에서 언급했듯 배중률과 다른 고전적 원리를 데이터를 만드는 데 쓰지만 않으면 컴파일과 양립한다.
 
-To summarize, then, on top of the underlying framework of universes,
-dependent function types, and inductive types, the standard library
-adds three additional components:
+정리하면 표준 라이브러리는 유니버스, 의존 함수 타입 및 귀납적 타입의 기초 체계 위에 다음 세 요소를 추가한다.
 
-- the axiom of propositional extensionality
-- a quotient construction, which implies function extensionality
-- a choice principle, which produces data from an existential proposition.
+- 명제 외연성 공리
+- 함수 외연성을 함의하는 몫 구성
+- 존재 명제에서 데이터를 만드는 선택 원리
 
-The first two of these block normalization within Lean, but are
-compatible with code generation, whereas the third is not amenable
-to computational interpretation. We will spell out the details more
-precisely below.
+앞의 둘은 Lean에서 정규화를 막지만 코드 생성과 양립한다. 세 번째는 계산적으로 해석하기 어렵다. 아래에서 더 정확하게 살펴본다.
 
-# Historical and Philosophical Context
+# 역사적·철학적 배경
 %%%
 tag := "historical-and-philosophical-context"
 %%%
@@ -82,39 +39,12 @@ tag := "historical-and-philosophical-context"
 variable (x : α) (y : β)
 ```
 
-For most of its history, mathematics was essentially computational:
-geometry dealt with constructions of geometric objects, algebra was
-concerned with algorithmic solutions to systems of equations, and
-analysis provided means to compute the future behavior of systems
-evolving over time. From the proof of a theorem to the effect that
-“for every {lean}`x`, there is a {lean}`y` such that ...”, it was generally
-straightforward to extract an algorithm to compute such a {lean}`y` given
-{lean}`x`.
+수학은 그 역사의 대부분 동안 본질적으로 계산에 관한 학문이었다. 기하학은 기하학적 대상의 작도를 다뤘고, 대수학은 연립 방정식을 푸는 알고리즘을 연구했다. 해석학은 시간이 흐르면서 변하는 시스템의 앞으로의 동작을 계산하는 수단을 제공했다. ‘모든 {lean}`x`에 대해 어떤 {lean}`y`가 존재하여 …’라는 정리의 증명에서, 주어진 {lean}`x`에 대해 그러한 {lean}`y`를 계산하는 알고리즘을 얻는 일은 보통 어렵지 않았다.
 :::
 
-In the nineteenth century, however, increases in the complexity of
-mathematical arguments pushed mathematicians to develop new styles of
-reasoning that suppress algorithmic information and invoke
-descriptions of mathematical objects that abstract away the details of
-how those objects are represented. The goal was to obtain a powerful
-“conceptual” understanding without getting bogged down in
-computational details, but this had the effect of admitting
-mathematical theorems that are simply _false_ on a direct
-computational reading.
+하지만 19세기에 수학적 논증이 더 복잡해지면서, 수학자들은 알고리즘에 관한 정보를 드러내지 않고 대상의 표현 방식은 추상화한 설명을 사용하는 새로운 추론 방식을 발전시켰다. 계산의 세부 사항에 얽매이지 않으면서 강력한 ‘개념적’ 이해를 얻으려는 것이었다. 그 결과 직접 계산하는 뜻으로 읽으면 명백히 _거짓_인 수학 정리도 받아들이게 되었다.
 
-There is still fairly uniform agreement today that computation is
-important to mathematics. But there are different views as to how best
-to address computational concerns. From a _constructive_ point of
-view, it is a mistake to separate mathematics from its computational
-roots; every meaningful mathematical theorem should have a direct
-computational interpretation. From a _classical_ point of view, it is
-more fruitful to maintain a separation of concerns: we can use one
-language and body of methods to write computer programs, while
-maintaining the freedom to use nonconstructive theories and methods
-to reason about them. Lean is designed to support both of these
-approaches. Core parts of the library are developed constructively,
-but the system also provides support for carrying out classical
-mathematical reasoning.
+오늘날에도 수학에서 계산이 중요하다는 데는 대체로 의견이 일치한다. 하지만 계산을 어떻게 다루는 것이 가장 좋은가에 대해서는 관점이 갈린다. _구성적_ 관점에서는 수학을 그 계산적 뿌리에서 분리하는 것이 잘못이며, 의미 있는 수학 정리에는 모두 직접적인 계산적 해석이 있어야 한다. _고전적_ 관점에서는 관심사를 분리하는 편이 더 생산적이다. 컴퓨터 프로그램을 작성하는 데는 한 언어와 일련의 방법을 쓰되, 프로그램에 대해 추론할 때는 비구성적 이론과 방법을 자유롭게 쓸 수 있다. Lean은 두 접근 모두를 지원하도록 설계되었다. 라이브러리의 핵심 부분은 구성적으로 개발하지만 고전적 수학 추론도 지원한다.
 
 :::setup
 ```
@@ -122,12 +52,7 @@ open Nat
 notation "… " e "…" => e
 ```
 
-Computationally, the purest part of dependent type theory avoids the
-use of {lean}`Prop` entirely. Inductive types and dependent function types
-can be viewed as data types, and terms of these types can be
-“evaluated” by applying reduction rules until no more rules can be
-applied. In principle, any closed term (that is, term with no free
-variables) of type {lean}`Nat` should evaluate to a numeral, {lean}`succ (… (succ zero)…)`.
+계산의 관점에서 의존 타입 이론의 가장 순수한 부분은 {lean}`Prop`를 전혀 쓰지 않는다. 귀납적 타입과 의존 함수 타입은 데이터 타입으로 볼 수 있다. 이러한 타입의 항은 더 적용할 규칙이 없을 때까지 *축약 규칙*(reduction rule)을 적용해 ‘평가’할 수 있다. 원칙적으로 타입이 {lean}`Nat`인 *닫힌 항*(closed term), 즉 자유 변수가 없는 항은 모두 수 리터럴 {lean}`succ (… (succ zero)…)`로 평가되어야 한다.
 :::
 
 :::setup
@@ -136,40 +61,18 @@ variable (p : Prop) (s t : α) (prf : p)
 notation x " = " y " : " α => @Eq α x y
 ```
 
-Introducing a proof-irrelevant {lean}`Prop` and marking theorems
-irreducible represents a first step towards separation of
-concerns. The intention is that elements of a type {lean}`p : Prop` should
-play no role in computation, and so the particular construction of a
-term {lean}`prf : p` is “irrelevant” in that sense. One can still define
-computational objects that incorporate elements of type {lean}`Prop`; the
-point is that these elements can help us reason about the effects of
-the computation, but can be ignored when we extract “code” from the
-term. Elements of type {lean}`Prop` are not entirely innocuous,
-however. They include equations {lean}`s = t : α` for any type {lean}`α`, and
-such equations can be used as casts, to type check terms. Below, we
-will see examples of how such casts can block computation in the
-system. However, computation is still possible under an evaluation
-scheme that erases propositional content, ignores intermediate typing
-constraints, and reduces terms until they reach a normal form. This is
-precisely what Lean's virtual machine does.
+증명 무관한 {lean}`Prop`를 도입하고 정리를 축약 불가능으로 표시하는 것은 관심사를 분리하는 첫 단계다. 의도는 타입 {lean}`p : Prop`의 원소가 계산에 아무 역할도 하지 않게 하는 것이다. 그런 의미에서 항 {lean}`prf : p`를 구체적으로 어떻게 구성했는지는 ‘무관하다’. 그래도 타입이 {lean}`Prop`인 원소를 포함하는 계산 대상을 정의할 수 있다. 이 원소는 계산이 어떤 효과를 내는지 추론하는 데 도움을 주되, 항에서 ‘코드’를 추출할 때는 무시할 수 있다. 하지만 타입이 {lean}`Prop`인 원소가 계산에 전혀 영향을 주지 않는 것은 아니다. 임의의 타입 {lean}`α`에 대한 등식 {lean}`s = t : α`도 포함하며, 이 등식을 타입 변환에 써서 항이 타입 검사를 통과하게 할 수 있다. 아래에서는 이런 변환이 시스템의 계산을 막는 예를 본다. 다만 명제 내용을 지우고 중간 타입 제약을 무시하며 항이 정규형에 이를 때까지 축약하는 평가 방식에서는 여전히 계산할 수 있다. Lean의 가상 머신이 바로 이 방식으로 동작한다.
 
-Having adopted a proof-irrelevant {lean}`Prop`, one might consider it
-legitimate to use, for example, the law of the excluded middle,
-{lean}`p ∨ ¬p`, where {lean}`p` is any proposition. Of course, this, too, can block
-computation according to the rules of CIC, but it does not prevent the generation
-of executable code, as described above. It is only the choice
-principles discussed in {ref "choice"}[the section on choice] that completely erase the
-distinction between the proof-irrelevant and data-relevant parts of
-the theory.
+증명 무관한 {lean}`Prop`를 채택했다면, 임의의 명제 {lean}`p`에 대해 배중률 {lean}`p ∨ ¬p`를 사용하는 것도 타당해 보인다. 물론 이 역시 CIC의 규칙에 따른 계산을 막을 수 있다. 하지만 위에서 설명했듯 실행 가능한 코드의 생성을 막지는 않는다. 이론에서 증명 무관한 부분과 데이터에 관계하는 부분 사이의 구별을 완전히 지우는 것은 {ref "choice"}[선택 공리] 절에서 다루는 선택 원리다.
 
 :::
 
-# Propositional Extensionality
+# 명제 외연성
 %%%
 tag := "propositional-extensionality"
 %%%
 
-Propositional extensionality is the following axiom:
+*명제 외연성*(propositional extensionality)은 다음과 같은 공리다.
 
 ```lean (suppressNamespaces := "Hidden") (allowVisible := false)
 namespace Hidden
@@ -183,12 +86,7 @@ end Hidden
 ```
 variable (a : Prop)
 ```
-It asserts that when two propositions imply one another, they are
-actually equal. This is consistent with set-theoretic interpretations
-in which any element {lean}`a : Prop` is either empty or the singleton set
-$`\{\ast\}`, for some distinguished element $`\ast`. The axiom has the
-effect that equivalent propositions can be substituted for one another
-in any context:
+이 공리는 두 명제가 서로를 함의하면 실제로 같은 명제라고 주장한다. 이는 각 원소 {lean}`a : Prop`를 공집합 또는 특별히 정한 원소 $`\ast` 하나를 담은 집합 $`\{\ast\}`로 보는 집합론적 해석과 일치한다. 이 공리를 사용하면 서로 동치인 명제를 어떤 문맥에서든 서로 바꾸어 쓸 수 있다.
 :::
 
 ```lean
@@ -232,15 +130,13 @@ axioms`` command to display the axioms it depends on.
 ```
 :::
 
-# Function Extensionality
+# 함수 외연성
 %%%
 tag := "function-extensionality"
 %%%
 
 :::leanFirst
-Similar to propositional extensionality, function extensionality
-asserts that any two functions of type {leanRef}`(x : α) → β x` that agree on
-all their inputs are equal:
+명제 외연성과 비슷하게 *함수 외연성*(function extensionality)은 타입이 {leanRef}`(x : α) → β x`인 두 함수가 모든 입력에서 같은 결과를 주면 같다고 주장한다.
 
 ```signature
 funext.{u, v}
@@ -251,28 +147,12 @@ funext.{u, v}
 ```
 :::
 
-From a classical, set-theoretic perspective, this is exactly what it
-means for two functions to be equal. This is known as an “extensional”
-view of functions. From a constructive perspective, however, it is
-sometimes more natural to think of functions as algorithms, or
-computer programs, that are presented in some explicit way. It is
-certainly the case that two computer programs can compute the same
-answer for every input despite the fact that they are syntactically
-quite different. In much the same way, you might want to maintain a
-view of functions that does not force you to identify two functions
-that have the same input / output behavior. This is known as an
-“intensional” view of functions.
+고전적 집합론의 관점에서는 바로 이것이 두 함수가 같다는 뜻이며, 함수를 ‘외연적’으로 본다고 한다. 한편 구성적 관점에서는 함수를 명시적으로 제시한 알고리즘이나 컴퓨터 프로그램으로 보는 편이 자연스러울 때도 있다. 두 프로그램이 구문상 크게 달라도 모든 입력에 대해 같은 값을 계산할 수 있다는 사실은 분명하다. 이와 마찬가지로 입력과 출력의 동작이 같더라도 두 함수를 반드시 동일시하지 않는 관점을 취할 수 있다. 이를 함수의 ‘내포적’ 관점이라고 한다.
 
-In fact, function extensionality follows from the existence of
-quotients, which we describe in the next section. In the Lean standard
-library, therefore, {leanRef}`funext` is thus
-[proved from the quotient construction](https://github.com/leanprover/lean4/blob/master/src/Init/Core.lean).
+실제로 함수 외연성은 다음 절에서 설명하는 몫 타입의 존재에서 따라온다. 따라서 Lean 표준 라이브러리에서 {leanRef}`funext`는 [몫 구성으로부터 증명한다](https://github.com/leanprover/lean4/blob/master/src/Init/Core.lean).
 
 :::leanFirst
-Suppose that for {leanRef}`α : Type u` we define the {leanRef}`Set `{leanRef (in := "(α : Type u)")}`α`{leanRef}` := α → Prop` to
-denote the type of subsets of {leanRef (in := "(α : Type u)")}`α`, essentially identifying subsets
-with predicates. By combining {leanRef}`funext` and {leanRef}`propext`, we obtain an
-extensional theory of such sets:
+{leanRef}`α : Type u`에 대해 {leanRef}`Set `{leanRef (in := "(α : Type u)")}`α`{leanRef}` := α → Prop`를 {leanRef (in := "(α : Type u)")}`α`의 부분집합 타입으로 정의한다고 하자. 본질적으로 부분집합을 술어와 동일시하는 것이다. {leanRef}`funext`와 {leanRef}`propext`를 결합하면 이 집합들을 외연적으로 다루는 이론을 얻는다.
 
 ```lean
 def Set (α : Type u) := α → Prop
@@ -290,8 +170,7 @@ end Set
 ```
 :::
 
-We can then proceed to define the empty set and set intersection, for
-example, and prove set identities:
+그다음 예를 들어 공집합과 집합의 교집합을 정의하고 집합의 항등식을 증명할 수 있다.
 
 ```lean
 def Set (α : Type u) := α → Prop
@@ -333,8 +212,7 @@ theorem inter.comm (a b : Set α) : a ∩ b = b ∩ a :=
 end Set
 ```
 
-The following is an example of how function extensionality blocks
-computation inside the Lean kernel:
+함수 외연성이 Lean 커널 안에서 계산을 막는 예를 살펴보자.
 
 ```lean
 def f (x : Nat) := x
@@ -353,18 +231,7 @@ def val : Nat :=
 #eval val
 ```
 
-First, we show that the two functions {leanRef}`f` and {leanRef}`g` are equal using
-function extensionality, and then we cast {leanRef}`0` of type {lean}`Nat` by
-replacing {leanRef}`f` by {leanRef}`g` in the type. Of course, the cast is
-vacuous, because {lean}`Nat` does not depend on {leanRef}`f`. But that is enough
-to do the damage: under the computational rules of the system, we now
-have a closed term of {lean}`Nat` that does not reduce to a numeral. In this
-case, we may be tempted to reduce the expression to {lean}`0`. But in
-nontrivial examples, eliminating cast changes the type of the term,
-which might make an ambient expression type incorrect. The virtual
-machine, however, has no trouble evaluating the expression to
-{lean}`0`. Here is a similarly contrived example that shows how
-{lean}`propext` can get in the way:
+먼저 함수 외연성으로 두 함수 {leanRef}`f`와 {leanRef}`g`가 같음을 보인다. 그런 다음 타입 {lean}`Nat`인 {leanRef}`0`의 타입에서 {leanRef}`f`를 {leanRef}`g`로 바꾸는 타입 변환을 적용한다. {lean}`Nat`이 {leanRef}`f`에 의존하지 않으므로 이 변환으로 실제 타입이 바뀌지는 않는다. 하지만 이 변환만으로도 시스템의 계산 규칙에서는 타입이 {lean}`Nat`인 닫힌 항이 수 리터럴로 축약되지 않는다. 이 경우 식을 {lean}`0`으로 줄여도 될 것처럼 보인다. 그러나 변환이 실제 역할을 하는 예에서는 변환을 없애면 항의 타입이 바뀌어 그 항을 포함한 식이 타입 검사에 실패할 수 있다. 한편 가상 머신은 이 식을 문제없이 {lean}`0`으로 평가한다. 아래는 {lean}`propext`가 계산을 가로막는 방식을 보여 주는 비슷한 예다.
 
 ```lean
 theorem tteq : (True ∧ True) = True :=
@@ -380,22 +247,11 @@ def val : Nat :=
 #eval val
 ```
 
-Current research programs, including work on _observational type
-theory_ and _cubical type theory_, aim to extend type theory in ways
-that permit reductions for casts involving function extensionality,
-quotients, and more. But the solutions are not so clear-cut, and the
-rules of Lean's underlying calculus do not sanction such reductions.
+관찰적 타입 이론(observational type theory)과 큐빅 타입 이론(cubical type theory) 등 현재의 연구는 함수 외연성이나 몫 타입과 관련된 타입 변환도 축약할 수 있도록 타입 이론을 확장하는 데 목적을 둔다. 그러나 해법은 그리 단순하지 않다. Lean이 바탕으로 삼은 계산법의 규칙은 이러한 축약을 허용하지 않는다.
 
-In a sense, however, a cast does not change the meaning of an
-expression. Rather, it is a mechanism to reason about the expression's
-type. Given an appropriate semantics, it then makes sense to reduce
-terms in ways that preserve their meaning, ignoring the intermediate
-bookkeeping needed to make the reductions type-correct. In that case,
-adding new axioms in {lean}`Prop` does not matter; by {tech}[proof irrelevance],
-an expression in {lean}`Prop` carries no information, and can be safely
-ignored by the reduction procedures.
+어떤 의미에서 타입 변환은 식의 뜻을 바꾸지 않는다. 오히려 식의 타입에 관해 추론하는 수단이다. 적절한 의미론이 주어지면, 축약 과정의 타입을 맞추는 데 필요한 중간 처리를 무시하고 항의 뜻을 보존하는 방식으로 축약하는 것이 타당하다. 이 경우 {lean}`Prop`에 새 공리를 더하더라도 영향이 없다. {tech (key := "proof irrelevance")}[증명 무관성]에 따라 {lean}`Prop`의 식은 계산 정보를 담지 않으므로 축약 절차에서 안전하게 무시할 수 있다.
 
-# Quotients
+# 몫 타입
 %%%
 tag := "quotients"
 %%%
@@ -407,22 +263,9 @@ notation α " / " r:max => Quot (α := α) r
 notation "⟦" x "⟧" => Quot.mk _ x
 
 ```
-Let {lean}`α` be any type, and let {lean}`r` be an equivalence relation on
-{lean}`α`. It is mathematically common to form the “quotient” {lean}`α / r`,
-that is, the type of elements of {lean}`α` “modulo” {lean}`r`. Set
-theoretically, one can view {lean}`α / r` as the set of equivalence
-classes of {lean}`α` modulo {lean}`r`. If {lean}`f : α → β` is any function that
-respects the equivalence relation in the sense that for every
-{lean}`x y : α`, {lean}`r x y` implies {lean}`f x = f y`, then {lean}`f` “lifts” to a function
-{lean}`f' : α / r → β` defined on each equivalence class {lean (type := "Quot r")}`⟦x⟧` by
-{lean}`f' ⟦x⟧ = f x`. Lean's standard library extends the Calculus of
-Constructions with additional constants that perform exactly these
-constructions, and installs this last equation as a definitional
-reduction rule.
+{lean}`α`를 임의의 타입, {lean}`r`을 {lean}`α` 위의 동치 관계라고 하자. 수학에서는 흔히 {lean}`α`의 원소를 {lean}`r`에 따라 같은 것으로 보아 *몫 타입*(quotient) {lean}`α / r`을 만든다. 집합론의 관점에서 {lean}`α / r`은 {lean}`r`에 따른 {lean}`α`의 *동치류*(equivalence class)들의 집합이다. 함수 {lean}`f : α → β`가 동치 관계를 보존한다고 하자. 즉, 모든 {lean}`x y : α`에 대해 {lean}`r x y`이면 {lean}`f x = f y`라고 하자. 그러면 {lean}`f`를 각 동치류 {lean (type := "Quot r")}`⟦x⟧`에서 {lean}`f' ⟦x⟧ = f x`로 정의되는 함수 {lean}`f' : α / r → β`로 올릴 수 있다. Lean의 표준 라이브러리는 바로 이러한 구성을 수행하는 상수들을 구성 계산법에 추가하며, 마지막 등식을 정의적 축약 규칙으로 둔다.
 
-In its most basic form, the quotient construction does not even
-require {lean}`r` to be an equivalence relation. The following constants
-are built into Lean:
+가장 기본적인 *몫 구성*(quotient construction)에서는 {lean}`r`이 동치 관계일 필요도 없다. Lean에는 다음 상수들이 기본으로 들어 있다.
 :::
 
 ```lean (suppressNamespaces := "Hidden") (allowVisible := false)
@@ -448,19 +291,7 @@ end Hidden
 ```
 variable (α : Type u) (r : α → α → Prop) (a : α) (f : α → β) (h : ∀ a b, r a b → f a = f b)
 ```
-The first one forms a type {lean}`Quot r` given a type {lean}`α` by any binary
-relation {lean}`r` on {lean}`α`. The second maps {lean}`α` to {lit}`Quot α`, so that
-if {lean}`r : α → α → Prop` and {lit}`a : α`, then {lean}`Quot.mk r a` is an
-element of {lean}`Quot r`. The third principle, {lean}`Quot.ind`, says that
-every element of {lean}`Quot.mk r a` is of this form.  As for
-{lean}`Quot.lift`, given a function {lean}`f : α → β`, if {lean}`h` is a proof
-that {lean}`f` respects the relation {lean}`r`, then {lean}`Quot.lift f h` is the
-corresponding function on {lean}`Quot r`. The idea is that for each
-element {lean}`a` in {lean}`α`, the function {lean}`Quot.lift f h` maps
-{lean}`Quot.mk r a` (the {lean}`r`-class containing {lean}`a`) to {lean}`f a`, wherein {lean}`h`
-shows that this function is well defined. In fact, the computation
-principle is declared as a reduction rule, as the proof below makes
-clear.
+첫 상수는 타입 {lean}`α`에 대해 {lean}`α` 위의 임의의 이항 관계 {lean}`r`로 타입 {lean}`Quot r`을 만든다. 두 번째는 {lean}`α`를 몫 {lit}`Quot α`로 보낸다. 따라서 {lean}`r : α → α → Prop`이고 {lit}`a : α`이면 {lean}`Quot.mk r a`는 {lean}`Quot r`의 원소다. 세 번째 원리 {lean}`Quot.ind`는 몫의 원소를 모두 {lean}`Quot.mk r a` 형태로 다룰 수 있음을 말한다. {lean}`Quot.lift`의 경우, 함수 {lean}`f : α → β`와 {lean}`f`가 관계 {lean}`r`을 보존한다는 증명 {lean}`h`가 주어지면 {lean}`Quot.lift f h`는 {lean}`Quot r` 위의 함수가 된다. 구체적으로 {lean}`α`의 각 원소 {lean}`a`에 대해 함수 {lean}`Quot.lift f h`는 {lean}`Quot.mk r a`, 즉 {lean}`a`가 속하는 {lean}`r`의 동치류를 {lean}`f a`로 보낸다. 증명 {lean}`h`는 이 함수가 올바르게 정의됨을 보인다. 실제로 아래의 증명에서 확인할 수 있듯 이 계산 원리는 축약 규칙으로 선언되어 있다.
 
 
 ```lean
@@ -488,12 +319,7 @@ example (a : Nat) : Quot.lift f f_respects (Quot.mk mod7Rel a) = f a :=
 ```
 
 
-The four constants, {lean}`Quot`, {lean}`Quot.mk`, {lean}`Quot.ind`, and
-{lean}`Quot.lift` in and of themselves are not very strong. You can check
-that the {lean}`Quot.ind` is satisfied if we take {lean}`Quot r` to be simply
-{lean}`α`, and take {lean}`Quot.lift` to be the identity function (ignoring
-{lean}`h`). For that reason, these four constants are not viewed as
-additional axioms.
+상수 {lean}`Quot`, {lean}`Quot.mk`, {lean}`Quot.ind`, {lean}`Quot.lift` 자체만으로는 그다지 강력하지 않다. {lean}`Quot r`을 단순히 {lean}`α`로 두고 {lean}`Quot.lift`를 항등 함수로 두어도 {lean}`Quot.ind`가 성립함을 확인할 수 있다. 이때 {lean}`h`는 무시한다. 그 때문에 이 네 상수를 추가 공리로 보지는 않는다.
 :::
 
 :::comment
@@ -512,11 +338,9 @@ additional axioms.
 ```
 :::
 
-They are, like inductively defined types and the associated
-constructors and recursors, viewed as part of the logical framework.
+귀납적으로 정의한 타입과 그 생성자 및 재귀자처럼 이 상수들도 논리적 틀의 일부로 본다.
 
-What makes the {lean}`Quot` construction into a bona fide quotient is the
-following additional axiom:
+{lean}`Quot` 구성을 제대로 된 몫으로 만드는 것은 다음 추가 공리다.
 
 ```lean (suppressNamespaces := "Hidden") (allowVisible := false)
 namespace Hidden
@@ -527,33 +351,17 @@ axiom Quot.sound :
         r a b → Quot.mk r a = Quot.mk r b
 ```
 
-This is the axiom that asserts that any two elements of {leanRef}`α` that are
-related by {leanRef}`r` become identified in the quotient. If a theorem or
-definition makes use of {leanRef}`Quot.sound`, it will show up in the
-{kw}`#print axioms` command.
+이 공리는 {leanRef}`r` 관계로 이어지는 {leanRef}`α`의 임의의 두 원소가 몫에서 동일시된다고 주장한다. 정리나 정의가 {leanRef}`Quot.sound`를 사용하면 {kw}`#print axioms` 명령의 출력에 이 공리가 나타난다.
 
 :::setup
 ```
 variable (α : Type u) (r : α → α → Prop)  (r' r'': α → α → Prop) (a b : α)
 ```
 
-Of course, the quotient construction is most commonly used in
-situations when {lean}`r` is an equivalence relation. Given {lean}`r` as
-above, if we define {lean}`r'` according to the rule {lean}`r' a b` iff
-{lean}`Quot.mk r a = Quot.mk r b`, then it's clear that {lean}`r'` is an
-equivalence relation. Indeed, {lean}`r'` is the _kernel_ of the function
-{lean}`fun a => Quot.mk r a`.  The axiom {lean}`Quot.sound` says that {lean}`r a b`
-implies {lean}`r' a b`. Using {lean}`Quot.lift` and {lean}`Quot.ind`, we can show
-that {lean}`r'` is the smallest equivalence relation containing {lean}`r`, in
-the sense that if {lean}`r''` is any equivalence relation containing
-{lean}`r`, then {lean}`r' a b` implies {lean}`r'' a b`. In particular, if {lean}`r`
-was an equivalence relation to start with, then for all {lean}`a` and
-{lean}`b` we have {lean}`r a b` iff {lean}`r' a b`.
+몫 구성은 보통 {lean}`r`이 동치 관계일 때 사용한다. 위와 같은 {lean}`r`이 주어졌다고 하자. {lean}`r' a b`가 성립할 필요충분조건이 {lean}`Quot.mk r a = Quot.mk r b`이도록 {lean}`r'`을 정의하면, {lean}`r'`은 분명 동치 관계다. 즉, {lean}`r'`은 함수 {lean}`fun a => Quot.mk r a`의 _핵_(kernel)이다. 공리 {lean}`Quot.sound`는 {lean}`r a b`에서 {lean}`r' a b`가 따라온다고 말한다. {lean}`Quot.lift`와 {lean}`Quot.ind`를 사용하여 {lean}`r'`이 {lean}`r`을 포함하는 가장 작은 동치 관계임을 보일 수 있다. 즉, {lean}`r''`가 {lean}`r`을 포함하는 임의의 동치 관계라면 {lean}`r' a b`에서 {lean}`r'' a b`가 따라온다. 특히 {lean}`r`이 처음부터 동치 관계라면 모든 {lean}`a`와 {lean}`b`에 대해 {lean}`r a b`와 {lean}`r' a b`가 동치다.
 :::
 
-To support this common use case, the standard library defines the
-notion of a _setoid_, which is simply a type with an associated
-equivalence relation:
+자주 사용하는 이런 경우를 지원하려고 표준 라이브러리는 *세토이드*(setoid)를 정의한다. 세토이드는 하나의 타입과 그 위의 동치 관계를 함께 담은 것이다.
 
 ```lean (suppressNamespaces := "Hidden") (allowVisible := false)
 namespace Hidden
@@ -583,10 +391,7 @@ end Setoid
 end Hidden
 ```
 
-Given a type {leanRef (in := "Setoid (α")}`α`, a relation {leanRef (in := "Equivalence r")}`r`
-on {leanRef (in := "Setoid (α")}`α`, and a proof {leanRef}`iseqv`
-that {leanRef (in := "Equivalence r")}`r` is an equivalence relation, we can define an
-instance of the {leanRef (in := "class Setoid")}`Setoid` class.
+타입 {leanRef (in := "Setoid (α")}`α`, {leanRef (in := "Setoid (α")}`α` 위의 관계 {leanRef (in := "Equivalence r")}`r`, 그리고 {leanRef (in := "Equivalence r")}`r`이 동치 관계라는 증명 {leanRef}`iseqv`가 주어지면 클래스 {leanRef (in := "class Setoid")}`Setoid`의 인스턴스를 정의할 수 있다.
 
 ```lean (suppressNamespaces := "Hidden") (allowVisible := false)
 namespace Hidden
@@ -603,16 +408,7 @@ variable (α : Type u) [Setoid α] (a b : α)
 ```
 
 
-The constants {lean}`Quotient.mk`, {lean}`Quotient.ind`, {lean}`Quotient.lift`,
-and {lean}`Quotient.sound` are nothing more than the specializations of
-the corresponding elements of {lean}`Quot`. The fact that type class
-inference can find the setoid associated to a type {lean}`α` brings a
-number of benefits. First, we can use the notation {lean}`a ≈ b` (entered
-with {kbd}`\approx`) for {lean}`Setoid.r a b`, where the instance of
-{lean}`Setoid` is implicit in the notation {lean}`Setoid.r`. We can use the
-generic theorems {lean}`Setoid.refl`, {lean}`Setoid.symm`, {lean}`Setoid.trans` to
-reason about the relation. Specifically with quotients we can use the
-theorem {lean}`Quotient.exact`:
+상수 {lean}`Quotient.mk`, {lean}`Quotient.ind`, {lean}`Quotient.lift`, {lean}`Quotient.sound`는 {lean}`Quot`의 대응하는 요소를 특수화한 것이다. 타입 클래스 추론이 타입 {lean}`α`에 대응하는 세토이드를 찾아낼 수 있으면 이점이 여럿 있다. 먼저 {lean}`Setoid.r a b`를 {lean}`a ≈ b`로 쓸 수 있다. {kbd}`\approx`로 입력한다. 표기 {lean}`Setoid.r`에서 {lean}`Setoid`의 인스턴스는 암시적이다. 또 일반 정리 {lean}`Setoid.refl`, {lean}`Setoid.symm`, {lean}`Setoid.trans`로 관계에 대해 추론할 수 있다. 특히 몫에 대해서는 정리 {lean}`Quotient.exact`를 쓸 수 있다.
 
 ```signature
 Quotient.exact {α : Sort u} {s : Setoid α} {a b : α} :
@@ -620,9 +416,7 @@ Quotient.exact {α : Sort u} {s : Setoid α} {a b : α} :
   a ≈ b
 ```
 
-Together with {lean}`Quotient.sound`, this implies that the elements of
-the quotient correspond exactly to the equivalence classes of elements
-in {lean}`α`.
+이 정리를 {lean}`Quotient.sound`와 함께 쓰면 몫의 원소가 {lean}`α`의 원소의 동치류와 정확히 대응한다.
 
 :::
 
@@ -631,11 +425,7 @@ in {lean}`α`.
 variable (α : Type u) (β : Type v)
 ```
 
-Recall that in the standard library, {lean}`α × β` represents the
-Cartesian product of the types {lean}`α` and {lean}`β`. To illustrate the use
-of quotients, let us define the type of _unordered_ pairs of elements
-of a type {lean}`α` as a quotient of the type {lean}`α × α`. First, we define
-the relevant equivalence relation:
+표준 라이브러리에서 {lean}`α × β`는 타입 {lean}`α`와 {lean}`β`의 데카르트 곱이다. 몫의 사용 예로, 타입 {lean}`α`의 원소를 _순서 없이_ 묶은 쌍의 타입을 {lean}`α × α`의 몫으로 정의해 보자. 먼저 해당 동치 관계를 정의한다.
 :::
 ```lean
 private def eqv (p₁ p₂ : α × α) : Prop :=
@@ -644,12 +434,7 @@ private def eqv (p₁ p₂ : α × α) : Prop :=
 infix:50 " ~ " => eqv
 ```
 
-The next step is to prove that {leanRef}`eqv` is in fact an equivalence
-relation, which is to say, it is reflexive, symmetric and
-transitive. We can prove these three facts in a convenient and
-readable way by using dependent pattern matching to perform
-case-analysis and break the hypotheses into pieces that are then
-reassembled to produce the conclusion.
+다음 단계는 {leanRef}`eqv`가 실제로 반사적이고 대칭적이며 추이적인 동치 관계임을 증명하는 것이다. 의존적 패턴 매칭으로 *경우 분석*(case analysis)을 하면 이 세 사실을 편리하고 읽기 쉽게 증명할 수 있다. 가정을 여러 조각으로 나누고 조각을 다시 조합해 결론을 얻는다.
 
 ```lean
 private def eqv (p₁ p₂ : α × α) : Prop :=
@@ -680,9 +465,7 @@ private theorem is_equivalence : Equivalence (@eqv α) :=
 ```
 
 :::leanFirst
-Now that we have proved that {leanRef}`eqv` is an equivalence relation, we
-can construct a {leanRef}`Setoid (α × α)`, and use it to define the type
-{leanRef}`UProd α` of unordered pairs.
+이제 {leanRef}`eqv`가 동치 관계임을 증명했으므로 {leanRef}`Setoid (α × α)`를 구성하고, 이를 써서 순서가 없는 쌍의 타입 {leanRef}`UProd α`를 정의할 수 있다.
 
 ```lean
 private def eqv (p₁ p₂ : α × α) : Prop :=
@@ -769,14 +552,9 @@ end UProd
 variable (a₁ a₂ : α)
 ```
 
-Notice that we locally define the notation {lean}`{a₁, a₂}` for unordered
-pairs as {lean}`Quotient.mk' (a₁, a₂)`. This is useful for illustrative
-purposes, but it is not a good idea in general, since the notation
-will shadow other uses of curly brackets, such as for records and
-sets.
+순서가 없는 쌍의 표기 {lean}`{a₁, a₂}`를 지역적으로 {lean}`Quotient.mk' (a₁, a₂)`로 정의했다. 예를 보이는 데는 유용하지만 일반적으로 좋은 방법은 아니다. 레코드나 집합을 비롯한 중괄호의 다른 용례를 이 표기가 가리기 때문이다.
 
-We can easily prove that {lean}`{a₁, a₂} = {a₂, a₁}` using {lean}`Quot.sound`,
-since we have {lean}`(a₁, a₂) ~ (a₂, a₁)`.
+{lean}`(a₁, a₂) ~ (a₂, a₁)`이 성립하므로 {lean}`Quot.sound`를 써서 {lean}`{a₁, a₂} = {a₂, a₁}`임을 쉽게 증명할 수 있다.
 :::
 
 ```lean
@@ -818,13 +596,7 @@ end UProd
 ```
 
 :::leanFirst
-To complete the example, given {leanRef}`a : α` and {leanRef}`u : UProd α`, we
-define the proposition {leanRef (in := "mem (a : α) (u : UProd α)")}`a`{lit}`  ∈  `{leanRef (in := "mem (a : α) (u : UProd α)")}`u` which should hold if {leanRef (in := "mem (a : α) (u : UProd α)")}`a` is one of
-the elements of the unordered pair {leanRef (in := "mem (a : α) (u : UProd α)")}`u`. First, we define a similar
-proposition {leanRef}`mem_fn`{leanRef (in := "mem (a : α) (u : UProd α)")}` a`{leanRef (in := "mem (a : α) (u : UProd α)")}` u` on (ordered) pairs; then we show that
-{leanRef}`mem_fn` respects the equivalence relation {leanRef}`eqv` with the lemma
-{leanRef}`mem_respects`. This is an idiom that is used extensively in the
-Lean standard library.
+마지막으로 {leanRef}`a : α`와 {leanRef}`u : UProd α`가 주어졌을 때, {leanRef (in := "mem (a : α) (u : UProd α)")}`a`가 순서 없는 쌍 {leanRef (in := "mem (a : α) (u : UProd α)")}`u`의 원소 중 하나이면 성립하는 명제 {leanRef (in := "mem (a : α) (u : UProd α)")}`a`{lit}`  ∈  `{leanRef (in := "mem (a : α) (u : UProd α)")}`u`를 정의한다. 먼저 순서쌍에 대해 비슷한 명제 {leanRef}`mem_fn`{leanRef (in := "mem (a : α) (u : UProd α)")}` a`{leanRef (in := "mem (a : α) (u : UProd α)")}` u`를 정의한다. 그다음 보조정리 {leanRef}`mem_respects`로 {leanRef}`mem_fn`이 동치 관계 {leanRef}`eqv`를 보존함을 보인다. Lean 표준 라이브러리에서 널리 쓰는 방식이다.
 
 ```lean
 set_option linter.unusedVariables false
@@ -902,9 +674,7 @@ end UProd
 ```
 :::
 
-For convenience, the standard library also defines {lean}`Quotient.lift₂`
-for lifting binary functions, and {lit}`Quotient.ind₂` for induction on
-two variables.
+편의를 위해 표준 라이브러리는 이항 함수를 올리는 {lean}`Quotient.lift₂`와 두 변수에 대해 귀납법을 쓰는 {lit}`Quotient.ind₂`도 정의한다.
 
 :::setup
 ```
@@ -917,17 +687,7 @@ def extfun_app {α β} : extfun α β → (x : α) → β x := fun f x =>
 
 ```
 
-We close this section with some hints as to why the quotient
-construction implies function extensionality. It is not hard to show
-that extensional equality on the {lean}`(x : α) → β x` is an equivalence
-relation, and so we can consider the type {lean}`extfun α β` of functions
-“up to equivalence.” Of course, application respects that equivalence
-in the sense that if {lean}`f₁` is equivalent to {lean}`f₂`, then {lean}`f₁ a` is
-equal to {lean}`f₂ a`. Thus application gives rise to a function
-{lean}`extfun_app : extfun α β → (x : α) → β x`. But for every {lean}`f`,
-{lean}`extfun_app (.mk _ f)` is definitionally equal to {lean}`fun x => f x`, which is
-in turn definitionally equal to {lean}`f`. So, when {lean}`f₁` and {lean}`f₂` are
-extensionally equal, we have the following chain of equalities:
+이 절을 마치기 전에 몫 구성에서 왜 함수 외연성이 따라오는지 살펴보자. {lean}`(x : α) → β x`에서 외연적 같음이 동치 관계라는 점은 쉽게 보일 수 있다. 따라서 동치인 함수를 동일시한 타입 {lean}`extfun α β`를 생각할 수 있다. 함수 적용은 이 동치를 보존한다. 즉, {lean}`f₁`이 {lean}`f₂`와 동치라면 {lean}`f₁ a`는 {lean}`f₂ a`와 같다. 따라서 함수 적용에서 함수 {lean}`extfun_app : extfun α β → (x : α) → β x`를 얻는다. 모든 {lean}`f`에 대해 {lean}`extfun_app (.mk _ f)`는 정의적으로 {lean}`fun x => f x`와 같고, 이 식은 다시 정의적으로 {lean}`f`와 같다. 따라서 {lean}`f₁`과 {lean}`f₂`가 외연적으로 같으면 다음과 같은 등식의 사슬을 얻는다.
 
 ```lean
 variable {α : Sort u} {β : α → Sort v}
@@ -945,18 +705,17 @@ example (f₁ f₂ : (x : α) → β x) (h : ∀ x, f₁ x = f₂ x) :=
 
 ```
 
-As a result, {leanRef}`f₁` is equal to {leanRef}`f₂`.
+결과적으로 {leanRef}`f₁`과 {leanRef}`f₂`는 같다.
 
 :::
 
-# Choice
+# 선택 공리
 %%%
 tag := "choice"
 %%%
 
 :::leanFirst
-To state the final axiom defined in the standard library, we need the
-{leanRef}`Nonempty` type, which is defined as follows:
+표준 라이브러리에 정의된 마지막 공리를 진술하려면 타입 {leanRef}`Nonempty`가 필요하다. 정의는 다음과 같다.
 
 ```lean (suppressNamespaces := "Hidden") (allowVisible := false)
 namespace Hidden
@@ -973,8 +732,7 @@ end Hidden
 variable {α : Sort u}
 ```
 
-Because {lean}`Nonempty α` has type {lean}`Prop` and its constructor contains data, it can only eliminate to {lean}`Prop`.
-In fact, {lean}`Nonempty α` is equivalent to {lean}`∃ x : α, True`:
+{lean}`Nonempty α`의 타입이 {lean}`Prop`이고 생성자에 데이터가 들어 있으므로 {lean}`Prop`로만 제거할 수 있다. 실제로 {lean}`Nonempty α`는 {lean}`∃ x : α, True`와 동치다.
 :::
 
 ```lean
@@ -982,7 +740,7 @@ example (α : Type u) : Nonempty α ↔ ∃ x : α, True :=
   Iff.intro (fun ⟨a⟩ => ⟨a, trivial⟩) (fun ⟨a, h⟩ => ⟨a⟩)
 ```
 
-Our axiom of choice is now expressed simply as follows:
+이제 *선택 공리*(axiom of choice)를 간단히 다음과 같이 표현할 수 있다.
 
 ```lean  (suppressNamespaces := "Hidden") (allowVisible := false)
 namespace Hidden
@@ -999,17 +757,11 @@ variable {α : Sort u} {h : Nonempty α}
 open Classical
 ```
 
-Given only the assertion {lean}`h` that {lean}`α` is nonempty, {lean}`choice h`
-magically produces an element of {lean}`α`. Of course, this blocks any
-meaningful computation: by the interpretation of {lean}`Prop`, {lean}`h`
-contains no information at all as to how to find such an element.
+{lean}`α`가 비어 있지 않다는 주장 {lean}`h`만 주어졌는데도 {lean}`choice h`는 마치 마술처럼 {lean}`α`의 원소를 만들어 낸다. 이 구성으로는 유의미한 계산을 수행할 수 없다. {lean}`Prop`의 해석상 {lean}`h`에는 그런 원소를 찾는 방법에 관한 정보가 전혀 들어 있지 않기 때문이다.
 
 :::
 
-This is found in the {lit}`Classical` namespace, so the full name of the
-theorem is {lean}`Classical.choice`. The choice principle is equivalent to
-the principle of *indefinite description*, which can be expressed with
-subtypes as follows:
+이 공리는 이름 공간 {lit}`Classical`에 있으므로 전체 이름은 {lean}`Classical.choice`다. 선택 원리는 *부정 기술*(indefinite description) 원리와 동치다. 그 원리는 서브타입으로 다음과 같이 표현할 수 있다.
 
 ```lean  (suppressNamespaces := "Hidden") (allowVisible := false)
 namespace Hidden
@@ -1028,11 +780,7 @@ end Hidden
 variable {α : Sort u} {h : Nonempty α}
 open Classical
 ```
-Because it depends on {lean}`choice`, Lean cannot generate executable code for
-{lean}`indefiniteDescription`, and so requires us to mark the definition
-as {kw}`noncomputable`. Also in the {lit}`Classical` namespace, the
-function {lean}`choose` and the property {lean}`choose_spec` decompose the two
-parts of the output of {lean}`indefiniteDescription`:
+{lean}`indefiniteDescription`은 {lean}`choice`에 의존하므로 Lean은 실행 코드를 생성할 수 없다. 따라서 정의를 {kw}`noncomputable`로 표시해야 한다. 같은 이름 공간 {lit}`Classical`에 있는 함수 {lean}`choose`와 성질 {lean}`choose_spec`은 {lean}`indefiniteDescription`이 반환하는 두 부분을 각각 꺼낸다.
 
 
 
@@ -1051,9 +799,7 @@ theorem choose_spec (h : ∃ x, p x) : p (choose h) :=
 end Hidden
 ```
 
-The {lean}`choice` principle also erases the distinction between the
-property of being {lean}`Nonempty` and the more constructive property of
-being {lean}`Inhabited`:
+원리 {lean}`choice`를 사용하면 {lean}`Nonempty`라는 성질과 더 구성적인 {lean}`Inhabited`라는 성질 사이의 차이도 사라진다.
 
 ```lean
 open Classical
@@ -1063,10 +809,7 @@ noncomputable def inhabited_of_nonempty (h : Nonempty α) : Inhabited α :=
 ```
 :::
 
-In the next section, we will see that {lean}`propext`, {lean}`funext`, and
-{leanRef}`choice`, taken together, imply the law of the excluded middle and
-the decidability of all propositions. Using those, one can strengthen
-the principle of indefinite description as follows:
+다음 절에서는 {lean}`propext`, {lean}`funext`, {leanRef}`choice`를 결합하면 배중률과 모든 명제의 결정가능성이 따라옴을 보인다. 이를 이용해 부정 기술의 원리를 다음과 같이 강화할 수 있다.
 
 ::::setup
 ```
@@ -1080,10 +823,7 @@ strongIndefiniteDescription {α : Sort u} (p : α → Prop)
 ```
 
 
-Assuming the ambient type {leanRef}`α` is nonempty,
-{leanRef}`strongIndefiniteDescription`{lit}` `{leanRef}`p` produces an element of {leanRef}`α`
-satisfying {leanRef}`p` if there is one. The data component of this
-definition is conventionally known as *Hilbert's epsilon function*:
+기본 타입 {leanRef}`α`가 비어 있지 않다고 하자. {leanRef}`p`를 만족하는 {leanRef}`α`의 원소가 있다면, {leanRef}`strongIndefiniteDescription`{lit}` `{leanRef}`p`는 그런 원소를 만든다. 이 정의에서 데이터를 돌려주는 성분은 관례상 *힐베르트의 엡실론 함수*(Hilbert's epsilon function)라고 한다.
 
 ```signature
 epsilon {α : Sort u} [h : Nonempty α] (p : α → Prop) : α
@@ -1098,23 +838,19 @@ epsilon_spec {α : Sort u} {p : α → Prop}
 
 ::::
 
-# The Law of the Excluded Middle
+# 배중률
 %%%
 tag := "the-law-of-the-excluded-middle"
 %%%
 
-The law of the excluded middle is the following:
+배중률은 다음과 같다.
 
 ```signature
 Classical.em : ∀ (p : Prop), p ∨ ¬p
 ```
 
 
-[Diaconescu's theorem](https://en.wikipedia.org/wiki/Diaconescu%27s_theorem) states
-that the axiom of choice is sufficient to derive the law of excluded
-middle. More precisely, it shows that the law of the excluded middle
-follows from {lean}`Classical.choice`, {lean}`propext`, and {lean}`funext`. We
-sketch the proof that is found in the standard library.
+[Diaconescu의 정리](https://en.wikipedia.org/wiki/Diaconescu%27s_theorem)는 선택 공리가 배중률을 이끌어 내기에 충분하다고 말한다. 더 정확히는 {lean}`Classical.choice`, {lean}`propext`, {lean}`funext`에서 배중률이 따라온다는 것이다. 표준 라이브러리에 있는 증명의 개요를 살펴보자.
 
 ```save emProof
 -- ANCHOR: emSetup
@@ -1167,7 +903,7 @@ theorem em (p : Prop) : p ∨ ¬p := by
 ```
 
 :::leanFirst
-First, we import the necessary axioms, and define two predicates {leanRef}`U` and {leanRef}`V`:
+먼저 필요한 공리를 불러오고 술어 {leanRef}`U`와 {leanRef}`V`를 정의한다.
 
 ```savedAnchor emSetup
 open Classical
@@ -1180,11 +916,10 @@ theorem em (p : Prop) : p ∨ ¬p := by
 
 :::
 
-If {leanRef}`p` is true, then every element of {lean}`Prop` is in both {leanRef}`U` and {leanRef}`V`.
-If {leanRef}`p` is false, then {leanRef}`U` is the singleton {leanRef}`True`, and {leanRef}`V` is the singleton {leanRef}`False`.
+{leanRef}`p`가 참이면 {lean}`Prop`의 모든 원소가 {leanRef}`U`와 {leanRef}`V`에 모두 속한다. {leanRef}`p`가 거짓이면 {leanRef}`U`에는 {leanRef}`True`만, {leanRef}`V`에는 {leanRef}`False`만 속한다.
 
 :::leanFirst
-Next, we use {leanRef}`choose` to choose an element from each of {leanRef}`U` and {leanRef}`V`:
+이어서 {leanRef}`choose`로 {leanRef}`U`와 {leanRef}`V`에서 원소를 하나씩 고른다.
 
 ```savedAnchor emChoose
   let u : Prop := choose exU
@@ -1195,9 +930,7 @@ Next, we use {leanRef}`choose` to choose an element from each of {leanRef}`U` an
 :::
 
 :::leanFirst
-Each of {leanRef}`U` and {leanRef}`V` is a disjunction, so {leanRef}`u_def` and {leanRef}`v_def`
-represent four cases. In one of these cases, {leanRef}`u = True` and
-{leanRef}`v = False`, and in all the other cases, {leanRef}`p` is true. Thus we have:
+{leanRef}`U`와 {leanRef}`V`는 각각 논리합이므로 {leanRef}`u_def`와 {leanRef}`v_def`로 가능한 경우가 네 개 생긴다. 그중 한 경우에는 {leanRef}`u = True`이고 {leanRef}`v = False`이며, 나머지 경우에는 모두 {leanRef}`p`가 참이다. 따라서 다음을 얻는다.
 
 ```savedAnchor emCases
   have not_uv_or_p : u ≠ v ∨ p := by
@@ -1210,9 +943,7 @@ represent four cases. In one of these cases, {leanRef}`u = True` and
 ```
 :::
 
-On the other hand, if {leanRef}`p` is true, then, by function extensionality
-and propositional extensionality, {leanRef}`U` and {leanRef}`V` are equal. By the
-definition of {leanRef}`u` and {leanRef}`v`, this implies that they are equal as well.
+한편 {leanRef}`p`가 참이면 함수 외연성과 명제 외연성에 따라 {leanRef}`U`와 {leanRef}`V`가 같다. 그러면 {leanRef}`u`와 {leanRef}`v`의 정의에 따라 두 원소 역시 같다.
 
 ```savedAnchor emNext
   have p_implies_uv : p → u = v :=
@@ -1231,7 +962,7 @@ definition of {leanRef}`u` and {leanRef}`v`, this implies that they are equal as
 ```
 
 
-Putting these last two facts together yields the desired conclusion:
+이 마지막 두 사실을 결합하면 원하는 결론을 얻는다.
 
 ```savedAnchor emDone
   match not_uv_or_p with
@@ -1242,10 +973,7 @@ Putting these last two facts together yields the desired conclusion:
 ```
 
 
-Consequences of excluded middle include double-negation elimination,
-proof by cases, and proof by contradiction, all of which are described
-in the section on {ref "classical-logic"}[classical logic].
-The law of the excluded middle and propositional extensionality imply propositional completeness:
+배중률에서 이중 부정 제거, 경우를 나누는 증명, 귀류법이 따라온다. 모두 {ref "classical-logic"}[고전 논리]에서 설명했다. 배중률과 명제 외연성은 명제의 완전성을 함의한다.
 
 ```lean (suppressNamespaces := "Hidden") (allowVisible := false)
 open Classical
@@ -1257,9 +985,7 @@ theorem propComplete (a : Prop) : a = True ∨ a = False :=
     Or.inr (propext (Iff.intro (fun h => hn h) (fun h => False.elim h)))
 ```
 
-Together with choice, we also get the stronger principle that every
-proposition is decidable. Recall that the class of {lean}`Decidable`
-propositions is defined as follows:
+여기에 선택 공리를 더하면 모든 명제가 결정가능하다는 더 강한 원리를 얻는다. {lean}`Decidable` 클래스의 정의를 떠올려 보자.
 
 ```lean
 namespace Hidden
@@ -1277,22 +1003,9 @@ variable {p : Prop} {f : α → β} {c : Prop} [Decidable c] {t e : α}
 open Classical (choose propDecidable)
 ```
 :::leanFirst
-In contrast to {lean}`p ∨ ¬ p`, which can only eliminate to {lean}`Prop`, the
-type {lean}`Decidable p` is equivalent to the sum type {lit}`Sum p (¬ p)`, which
-can eliminate to any type. It is this data that is needed to write an
-if-then-else expression.
+{lean}`p ∨ ¬ p`는 {lean}`Prop`로만 제거할 수 있다. 반면 타입 {lean}`Decidable p`는 합 타입 {lit}`Sum p (¬ p)`와 동등하며 임의의 타입으로 제거할 수 있다. if-then-else 식을 쓰려면 바로 이 데이터가 필요하다.
 
-As an example of classical reasoning, we use {lean}`choose` to show that if
-{lean}`f : α → β` is injective and {lean}`α` is inhabited, then {lean}`f` has a
-left inverse. To define the left inverse {leanRef}`linv`, we use a dependent
-if-then-else expression. Recall that {lean}`if h : c then t else e` is
-notation for {lean}`dite c (fun h : c => t) (fun h : ¬ c => e)`. In the definition
-of {leanRef}`linv`, choice is used twice: first, to show that
-{leanRef}`(∃ a : α, f a = b)` is “decidable,” and then to choose an {leanRef}`a` such that
-{leanRef}`f a = b`. Notice that {lean}`propDecidable` is a scoped instance and is activated
-by the {leanRef}`open Classical` command. We use this instance to justify
-the {kw}`if`-{kw}`then`-{kw}`else` expression. (See also the discussion in
-{ref "decidable-propositions"}[Decidable Propositions]).
+고전적 추론의 예로 {lean}`choose`를 사용해, {lean}`f : α → β`가 단사이고 {lean}`α`에 원소가 있으면 {lean}`f`에 왼쪽 역함수가 있음을 보인다. 왼쪽 역함수 {leanRef}`linv`를 정의할 때는 의존적 if-then-else 식을 사용한다. {lean}`if h : c then t else e`가 {lean}`dite c (fun h : c => t) (fun h : ¬ c => e)`의 표기임을 떠올려 보자. {leanRef}`linv`의 정의에서는 선택 공리를 두 번 사용한다. 처음에는 {leanRef}`(∃ a : α, f a = b)`가 ‘결정가능하다’는 것을 보이고, 다음으로 {leanRef}`f a = b`가 성립하는 {leanRef}`a`를 고른다. {lean}`propDecidable`은 범위 지정 인스턴스이며 {leanRef}`open Classical` 명령으로 활성화된다. 이 인스턴스로 {kw}`if`-{kw}`then`-{kw}`else` 식을 정당화한다. ({ref "decidable-propositions"}[결정가능한 명제] 절도 참고하라.)
 
 
 ```lean
@@ -1312,9 +1025,6 @@ theorem linv_comp_self {f : α → β} [Inhabited α]
       _ = a         := inj feq
 ```
 
-From a classical point of view, {leanRef}`linv` is a function. From a
-constructive point of view, it is unacceptable; because there is no
-way to implement such a function in general, the construction is not
-informative.
+고전적 관점에서 {leanRef}`linv`는 함수다. 구성적 관점에서는 받아들일 수 없다. 일반적으로 이런 함수를 구현할 방법이 없으므로 이 구성은 계산할 방법에 관한 정보를 주지 않는다.
 :::
 ::::
