@@ -1,0 +1,118 @@
+name: Build and Deploy Korean Book
+
+on:
+  push:
+    branches:
+      - korean
+    paths:
+      - 'book/**'
+      - 'examples/**'
+      - 'scripts/**'
+      - 'build.sh'
+      - 'LICENSE'
+      - '.github/workflows/deploy-cloudflare.yml'
+
+  pull_request:
+    branches:
+      - korean
+    paths:
+      - 'book/**'
+      - 'examples/**'
+      - 'scripts/**'
+      - 'build.sh'
+      - 'LICENSE'
+      - '.github/workflows/deploy-cloudflare.yml'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('tp-lean-ko-pr-{0}', github.event.pull_request.number) || 'tp-lean-ko-production' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build-and-deploy:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/korean'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential jq
+
+      - name: Install Elan
+        run: |
+          curl -sSf \
+            https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Restore examples cache
+        id: cache-examples
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: examples/.lake
+          key: examples-lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('examples/lean-toolchain', 'examples/lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            examples-lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('examples/lean-toolchain', 'examples/lake-manifest.json') }}-
+
+      - name: Restore book cache
+        id: cache-book
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: book/.lake
+          key: book-lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('book/lean-toolchain', 'book/lake-manifest.json', 'examples/lean-toolchain', 'examples/lake-manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            book-lake-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('book/lean-toolchain', 'book/lake-manifest.json', 'examples/lean-toolchain', 'examples/lake-manifest.json') }}-
+
+      - name: Build examples and book
+        run: ./build.sh
+
+      - name: Save examples cache
+        if: github.ref == 'refs/heads/korean' && steps.cache-examples.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: examples/.lake
+          key: ${{ steps.cache-examples.outputs.cache-primary-key }}
+
+      - name: Save book cache
+        if: github.ref == 'refs/heads/korean' && steps.cache-book.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: book/.lake
+          key: ${{ steps.cache-book.outputs.cache-primary-key }}
+
+      - name: Upload PR book HTML
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: book-html
+          path: book/_out/html-multi
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Set up Node.js
+        if: github.repository == 'joonion/tp-lean-ko' && github.ref == 'refs/heads/korean'
+        uses: actions/setup-node@v4.4.0
+        with:
+          node-version: "22"
+
+      - name: Deploy to Cloudflare Pages
+        if: github.repository == 'joonion/tp-lean-ko' && github.ref == 'refs/heads/korean'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --yes wrangler pages deploy \
+            book/_out/html-multi \
+            --project-name tp-lean-ko \
+            --branch korean

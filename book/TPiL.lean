@@ -1,3 +1,4 @@
+-- 표지의 제목, 저자 정보와 소개 문구를 한국어판에 맞게 수정했다.
 import VersoManual
 import TPiL.Intro
 import TPiL.DependentTypeTheory
@@ -26,19 +27,18 @@ def versionString : RoleExpander
   | _, _ => throwError "Unexpected arguments"
 
 
-#doc (Manual) "Theorem Proving in Lean 4" =>
+#doc (Manual) "Lean 4로 배우는 정리 증명" =>
 
 %%%
-authors := ["Jeremy Avigad", "Leonardo de Moura", "Soonho Kong", "Sebastian Ullrich"]
-authorshipNote := some "with contributions from the Lean Community"
+authors := ["원저자: Jeremy Avigad, Leonardo de Moura, Soonho Kong, Sebastian Ullrich", "번역자: 주니온"]
+authorshipNote := some "Lean 커뮤니티가 기여했다."
 %%%
 
+이 책은 『Theorem Proving in Lean 4』의 비공식 한국어 번역판이다. 원서와 한국어 번역 본문은 Apache License 2.0으로 공개한다. [라이선스 전문](LICENSE.txt)
 
-This version of the text assumes you’re using Lean 4 (specifically {versionString}[]). See the
-[Quickstart section](https://lean-lang.org/documentation/setup/) of
-the Lean documentation to install Lean. The first version of this book was
-written for Lean 2, and the Lean 3 version is available
-[here](https://leanprover.github.io/theorem_proving_in_lean/).
+이 판은 Lean 4(구체적으로 {versionString}[])를 사용한다고 가정한다. Lean을 설치하려면 Lean 문서의
+[빠른 시작 안내](https://lean-lang.org/documentation/setup/)를 참고하자. 이 책의 초판은 Lean 2를 기준으로
+쓰였으며, [Lean 3판](https://leanprover.github.io/theorem_proving_in_lean/)도 읽을 수 있다.
 
 {include 1 TPiL.Intro}
 

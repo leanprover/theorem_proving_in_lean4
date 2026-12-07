@@ -1,4 +1,4 @@
-banner = "Theorem Proving in Lean 4"
+banner = "Lean 4로 배우는 정리 증명"
 
 [[mounts]]
 path = "/"
