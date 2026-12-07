@@ -1,9 +1,0 @@
-{"version": 0,
- "sources":
- {"manual":
-  {"updated": "2026-09-02:07:56:03.831876000",
-   "updateFrequency": "manual",
-   "shortName": "ref",
-   "root": "https://lean-lang.org/doc/reference/4.33.0/",
-   "longName": "Lean Language Reference"}},
- "outputDir": ".verso"}
