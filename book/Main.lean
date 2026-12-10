@@ -24,14 +24,12 @@ def config : RenderConfig where
   extraFilesHtml := [("../LICENSE", "LICENSE.txt")]
   extraCss := Std.HashSet.ofList [
     r#"main .titlepage .authors > .author { display: block; }
-       main .titlepage .authors > .author::after { content: none; }"#,
-    "/static/theme.css",
-    "/static/fonts/source-serif/source-serif-text.css",
-    "/static/fonts/source-code-pro/source-code-pro.css",
-    "/static/fonts/source-sans/source-sans-3.css",
-    "/static/fonts/noto-sans-mono/noto-sans-mono.css"
+       main .titlepage .authors > .author::after { content: none; }"#
   ]
-  extraHead := #[plausible]
+  extraHead := #[plausible, html%{
+    <link rel="stylesheet" href="static/theme.css"/>
+    <link rel="stylesheet" href="static/typography.css"/>
+  }]
   logo := some "/static/lean_logo.svg"
   sourceLink := some "https://github.com/joonion/tp-lean-ko/tree/korean"
   issueLink := some "https://github.com/joonion/tp-lean-ko/issues"
