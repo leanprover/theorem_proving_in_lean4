@@ -15,3 +15,5 @@ cd -- "$(dirname -- "$0")"
     cd book
     lake exe tpil
 )
+
+python3 scripts/check-publication.py
