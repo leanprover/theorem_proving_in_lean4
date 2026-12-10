@@ -1,0 +1,119 @@
+@font-face {
+  font-family: "Pretendard Variable";
+  src: url("fonts/pretendard/PretendardVariable.woff2") format("woff2");
+  font-weight: 45 920;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: JuliaMono;
+  src: url("fonts/juliamono/JuliaMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: JuliaMono;
+  src: url("fonts/juliamono/JuliaMono-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Body copy uses Serif only for Latin letters and their combining marks. */
+@font-face {
+  font-family: "Source Serif 4 Latin";
+  src: url("fonts/source-serif/WOFF2/TTF/SourceSerif4-Regular.ttf.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0041-005A, U+0061-007A, U+00AA, U+00BA, U+00C0-00D6,
+    U+00D8-00F6, U+00F8-024F, U+0300-036F, U+1E00-1EFF, U+FB00-FB06;
+}
+
+@font-face {
+  font-family: "Source Serif 4 Latin";
+  src: url("fonts/source-serif/WOFF2/TTF/SourceSerif4-It.ttf.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0041-005A, U+0061-007A, U+00AA, U+00BA, U+00C0-00D6,
+    U+00D8-00F6, U+00F8-024F, U+0300-036F, U+1E00-1EFF, U+FB00-FB06;
+}
+
+@font-face {
+  font-family: "Source Serif 4 Latin";
+  src: url("fonts/source-serif/WOFF2/TTF/SourceSerif4-Bold.ttf.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0041-005A, U+0061-007A, U+00AA, U+00BA, U+00C0-00D6,
+    U+00D8-00F6, U+00F8-024F, U+0300-036F, U+1E00-1EFF, U+FB00-FB06;
+}
+
+:root {
+  --verso-text-font-family: "Pretendard Variable", "Apple SD Gothic Neo",
+    "Malgun Gothic", system-ui, sans-serif;
+  --verso-structure-font-family: var(--verso-text-font-family);
+  --verso-code-font-family: JuliaMono, "Pretendard Variable", ui-monospace, monospace;
+  --verso-content-max-width: 42rem;
+}
+
+body {
+  font-family: var(--verso-structure-font-family);
+}
+
+main {
+  --book-code-size: 1rem;
+  font-size: 1.125rem;
+  line-height: 1.75;
+}
+
+main .content-wrapper > section :is(p, li, dt, dd):where(:not(:is(
+  nav, .titlepage, .section-toc, figure, table, .hover-info, .tactic-state
+) *)) {
+  font-family: "Source Serif 4 Latin", var(--verso-text-font-family);
+  line-height: inherit;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+main :is(h1, h2, h3, h4, h5, h6), .section-toc, #toc {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+#toc td.num {
+  white-space: nowrap;
+}
+
+.hl.lean, .tactic-state {
+  font-family: var(--verso-code-font-family);
+}
+
+main table.tabular {
+  --book-inline-code-size: calc(var(--book-code-size) * 0.875);
+}
+
+main .content-wrapper :where(p, li, dt, dd, th, td)
+  code:not(.block, .math, pre *, code *) {
+  font-size: var(--book-inline-code-size, var(--book-code-size));
+}
+
+main pre, main .hl.lean.block, main code.block, main .hl.lean.lean-output,
+main pre.hl.lean.syntax-error, main details.lean-output > pre.hl.lean {
+  font-size: var(--book-code-size);
+  line-height: 1.55;
+  word-break: normal;
+  overflow-wrap: normal;
+  overflow-x: auto;
+}
+
+@media screen and (max-width: 700px) {
+  main {
+    --book-code-size: 0.9375rem;
+    font-size: 1.0625rem;
+  }
+}
