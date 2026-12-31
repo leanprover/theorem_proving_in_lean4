@@ -825,7 +825,7 @@ This is a good place to mention another inductive type, denoted
 ```lean
 namespace Hidden
 ------
-inductive Subtype {α : Type u} (p : α → Prop) where
+inductive Subtype {α : Sort u} (p : α → Prop) where
   | mk : (x : α) → p x → Subtype p
 -------
 end Hidden
